@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Models\Inquiry;
+use App\Services\InquiryEmailNotifier;
+use App\Services\TelegramNotifier;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+
+class SendInquiryNotificationsJob implements ShouldQueue
+{
+    use Queueable;
+
+    public int $tries = 3;
+
+    public int $timeout = 30;
+
+    /**
+     * @return array<int, int>
+     */
+    public function backoff(): array
+    {
+        return [10, 30, 60];
+    }
+
+    public function __construct(
+        public readonly int $inquiryId,
+    ) {}
+
+    public function handle(
+        TelegramNotifier $telegramNotifier,
+        InquiryEmailNotifier $emailNotifier,
+    ): void {
+        $inquiry = Inquiry::query()->with('tour')->find($this->inquiryId);
+        if ($inquiry === null) {
+            return;
+        }
+
+        $telegramNotifier->notifyNewInquiry($inquiry);
+        $emailNotifier->notifyNewInquiry($inquiry);
+    }
+}

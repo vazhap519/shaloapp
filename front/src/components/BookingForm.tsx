@@ -1,0 +1,343 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import {
+  CheckCircleIcon,
+  ShieldCheckIcon,
+  TelegramIcon,
+  WhatsAppIcon,
+} from "@/components/Icons";
+import { trackLeadConversion, trackMessengerClick } from "@/lib/analytics";
+import { submitInquiry } from "@/lib/client-api";
+import { buildTelegramUrl, buildWhatsAppUrl } from "@/lib/messengers";
+import type { MessengerSettings, TeamMember, Tour } from "@/types/api";
+
+interface BookingFormProps {
+  tour: Tour;
+  messengers: MessengerSettings;
+  fallbackGuide?: TeamMember;
+}
+
+export function BookingForm({
+  tour,
+  messengers,
+  fallbackGuide,
+}: BookingFormProps) {
+  const [guestsCount, setGuestsCount] = useState<number>(2);
+  const [preferredDate, setPreferredDate] = useState<string>("");
+  const [name, setName] = useState<string>("");
+  const [contactInfo, setContactInfo] = useState<string>("");
+  const [message, setMessage] = useState<string>("");
+  const [website, setWebsite] = useState<string>("");
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [feedback, setFeedback] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
+
+  const unitPrice = Math.round(tour.price);
+  const totalPrice = unitPrice * guestsCount;
+  const whatsappHref = buildWhatsAppUrl(messengers, tour.title);
+  const telegramHref = buildTelegramUrl(messengers, tour.title, tour.id);
+
+  const guideName = tour.guide?.name || fallbackGuide?.name || null;
+  const guideRole = tour.guide?.role || fallbackGuide?.role || null;
+  const guidePhoto = tour.guide?.photo || fallbackGuide?.photo || null;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmedName = name.trim();
+    const trimmedContact = contactInfo.trim();
+
+    if (trimmedName.length < 2) {
+      setFeedback({ ok: false, text: "Имя должно содержать минимум 2 символа." });
+      return;
+    }
+
+    if (trimmedContact.length < 5) {
+      setFeedback({
+        ok: false,
+        text: "Укажите корректный телефон, WhatsApp или @username (минимум 5 символов).",
+      });
+      return;
+    }
+
+    setSubmitting(true);
+    setFeedback(null);
+
+    const result = await submitInquiry({
+      name: trimmedName,
+      contact_info: trimmedContact,
+      tour_id: tour.id,
+      preferred_date: preferredDate || undefined,
+      guests_count: guestsCount,
+      message:
+        message.trim() ||
+        `Запрос на бронирование тура «${tour.title}» (${guestsCount} чел.)`,
+      website: website || undefined,
+    });
+
+    setSubmitting(false);
+    setFeedback({ ok: result.ok, text: result.message });
+
+    if (result.ok) {
+      trackLeadConversion("booking", tour.title);
+      setName("");
+      setContactInfo("");
+      setMessage("");
+    }
+  }
+
+  return (
+    <div
+      id="booking-card"
+      className="bg-surface-container-lowest p-6 sm:p-7 rounded-2xl shadow-card-hover flex flex-col gap-6 scroll-mt-24"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col">
+          <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-on-surface-variant">
+            Цена за участника
+          </span>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="font-display text-4xl font-bold text-primary">
+              {tour.currency}
+              {unitPrice}
+            </span>
+            <span className="text-sm text-on-surface-variant">/ чел</span>
+          </div>
+        </div>
+        <span className="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold uppercase tracking-[0.05em]">
+          Лучшая цена
+        </span>
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <input
+          type="text"
+          name="website"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="sr-only"
+        />
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="booking-date"
+            className="text-xs font-semibold text-on-surface"
+          >
+            Желаемая дата поездки
+          </label>
+          <input
+            id="booking-date"
+            type="date"
+            value={preferredDate}
+            onChange={(e) => setPreferredDate(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-surface-container-lowest transition-all"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-semibold text-on-surface">
+            Количество участников
+          </span>
+          <div className="flex items-center justify-between p-2 rounded-xl bg-surface-container-low">
+            <span className="text-sm text-on-surface px-2">Участники тура</span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                aria-label="Уменьшить количество участников"
+                disabled={guestsCount <= 1}
+                onClick={() => setGuestsCount((prev) => Math.max(1, prev - 1))}
+                className="w-9 h-9 rounded-lg bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold hover:bg-surface-container shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                -
+              </button>
+              <span className="font-display text-lg font-bold min-w-6 text-center">
+                {guestsCount}
+              </span>
+              <button
+                type="button"
+                aria-label="Увеличить количество участников"
+                disabled={guestsCount >= 20}
+                onClick={() => setGuestsCount((prev) => Math.min(20, prev + 1))}
+                className="w-9 h-9 rounded-lg bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold hover:bg-surface-container shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-3.5 rounded-xl bg-surface-container flex items-center justify-between">
+          <span className="text-xs font-medium text-on-surface-variant">
+            Ориентировочно итого:
+          </span>
+          <span className="font-display text-lg font-bold text-primary">
+            {tour.currency}
+            {totalPrice}
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="booking-name"
+            className="text-xs font-semibold text-on-surface"
+          >
+            Ваше имя <span className="text-primary">*</span>
+          </label>
+          <input
+            id="booking-name"
+            type="text"
+            required
+            minLength={2}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Анна или Георгий"
+            className="w-full px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-surface-container-lowest transition-all"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="booking-contact"
+            className="text-xs font-semibold text-on-surface"
+          >
+            Телефон, WhatsApp или Telegram{" "}
+            <span className="text-primary">*</span>
+          </label>
+          <input
+            id="booking-contact"
+            type="text"
+            required
+            minLength={5}
+            value={contactInfo}
+            onChange={(e) => setContactInfo(e.target.value)}
+            placeholder="+7 999 123-45-67 или @username"
+            className="w-full px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-surface-container-lowest transition-all"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="booking-message"
+            className="text-xs font-semibold text-on-surface"
+          >
+            Комментарий или пожелания
+          </label>
+          <textarea
+            id="booking-message"
+            rows={2}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Например: нужен трансфер из отеля в Старом Тбилиси"
+            className="w-full px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-surface-container-lowest transition-all resize-none"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full py-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-sm font-bold transition-all transform hover:-translate-y-0.5 shadow-md disabled:opacity-60 cursor-pointer"
+        >
+          {submitting ? "Отправляем заявку..." : "Забронировать тур онлайн"}
+        </button>
+
+        {feedback && (
+          <div
+            role="status"
+            className={
+              feedback.ok
+                ? "p-3.5 rounded-xl bg-secondary-container text-on-secondary-container text-xs font-semibold flex items-start gap-2"
+                : "p-3.5 rounded-xl bg-error-container text-on-error-container text-xs font-semibold"
+            }
+          >
+            {feedback.ok && (
+              <CheckCircleIcon className="w-4 h-4 shrink-0 mt-0.5" />
+            )}
+            <span>{feedback.text}</span>
+          </div>
+        )}
+
+        <p className="text-xs text-center text-on-surface-variant flex items-center justify-center gap-1.5">
+          <ShieldCheckIcon className="w-4 h-4 text-secondary shrink-0" />
+          <span>Без скрытых доплат • Бесплатная отмена за 48 ч</span>
+        </p>
+
+        <p className="text-[11px] text-center text-on-surface-variant/80">
+          Отправляя заявку, вы принимаете{" "}
+          <Link href="/terms" className="underline hover:text-primary">
+            условия бронирования
+          </Link>{" "}
+          и{" "}
+          <Link href="/privacy" className="underline hover:text-primary">
+            политику конфиденциальности
+          </Link>
+          .
+        </p>
+      </form>
+
+      <div className="flex items-center gap-3">
+        <div className="h-px flex-1 bg-surface-container-highest" />
+        <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-on-surface-variant">
+          или быстро в мессенджере
+        </span>
+        <div className="h-px flex-1 bg-surface-container-highest" />
+      </div>
+
+      <div className="flex flex-col gap-2.5">
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackMessengerClick("whatsapp", tour.title)}
+          className="w-full py-3 px-4 rounded-xl bg-[#25D366]/12 hover:bg-[#25D366] text-[#128C7E] hover:text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+        >
+          <WhatsAppIcon className="w-5 h-5" />
+          <span>Забронировать в WhatsApp</span>
+        </a>
+        <a
+          href={telegramHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackMessengerClick("telegram", tour.title)}
+          className="w-full py-3 px-4 rounded-xl bg-[#0088cc]/12 hover:bg-[#0088cc] text-[#0088cc] hover:text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+        >
+          <TelegramIcon className="w-5 h-5" />
+          <span>Написать в Telegram</span>
+        </a>
+      </div>
+
+      {/* Stitch Lead Guide Profile Badge */}
+      {guideName && (
+        <div className="pt-4 border-t border-surface-container-highest flex items-center gap-3">
+          <div className="w-12 h-12 rounded-full overflow-hidden bg-surface-container shrink-0 flex items-center justify-center font-display font-bold text-primary text-sm">
+            {guidePhoto ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={guidePhoto}
+                alt={guideName}
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span>{guideName.slice(0, 1)}</span>
+            )}
+          </div>
+          <div className="flex flex-col">
+            <span className="text-sm font-bold text-on-surface">
+              {guideName}
+            </span>
+            {guideRole && (
+              <span className="text-xs text-on-surface-variant">
+                {guideRole}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

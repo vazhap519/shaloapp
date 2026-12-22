@@ -1,0 +1,52 @@
+import type { MessengerSettings } from "@/types/api";
+
+export function getTourInquiryText(tourTitle?: string | null): string {
+  if (tourTitle && tourTitle.trim().length > 0) {
+    return `Здравствуйте! Меня интересует тур: ${tourTitle.trim()}`;
+  }
+  return "Здравствуйте! Подскажите, пожалуйста, по турам в Грузии.";
+}
+
+export function buildWhatsAppUrl(
+  messengers: MessengerSettings,
+  tourTitle?: string | null
+): string {
+  const digits = messengers.whatsapp_number.replace(/\D/g, "");
+  const baseUrl = digits
+    ? `https://wa.me/${digits}`
+    : messengers.whatsapp_url || "https://wa.me/995555123456";
+
+  if (!tourTitle || tourTitle.trim().length === 0) {
+    return baseUrl;
+  }
+
+  const text = getTourInquiryText(tourTitle);
+  const separator = baseUrl.includes("?") ? "&" : "?";
+  return `${baseUrl}${separator}text=${encodeURIComponent(text)}`;
+}
+
+export function buildTelegramUrl(
+  messengers: MessengerSettings,
+  tourTitle?: string | null,
+  tourId?: number | null
+): string {
+  const cleanUsername = messengers.telegram_username.replace(/^@/, "").trim();
+  const baseUrl = cleanUsername
+    ? `https://t.me/${cleanUsername}`
+    : messengers.telegram_url || "https://t.me/geotours_ge";
+
+  const isBotUsername = cleanUsername.length > 0 && /bot$/i.test(cleanUsername);
+
+  if (isBotUsername && tourId !== undefined && tourId !== null) {
+    const separator = baseUrl.includes("?") ? "&" : "?";
+    return `${baseUrl}${separator}start=tour_${tourId}`;
+  }
+
+  if (!tourTitle || tourTitle.trim().length === 0) {
+    return baseUrl;
+  }
+
+  const text = getTourInquiryText(tourTitle);
+  const separator = baseUrl.includes("?") ? "&" : "?";
+  return `${baseUrl}${separator}text=${encodeURIComponent(text)}`;
+}

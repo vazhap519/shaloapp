@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend:
+    name: Backend PHPUnit (Laravel 13)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_sqlite, sqlite3, intl, zip, gd, exif
+          coverage: none
+
+      - name: Install Composer dependencies
+        working-directory: back
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Prepare environment
+        working-directory: back
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run PHPUnit test suite
+        working-directory: back
+        run: php vendor/phpunit/phpunit/phpunit --testdox
+
+  frontend:
+    name: Frontend TypeScript, Lint & Build (Next.js 16)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+
+      - name: Install npm dependencies
+        working-directory: front
+        run: npm ci
+
+      - name: TypeScript typecheck
+        working-directory: front
+        run: npx tsc --noEmit
+
+      - name: ESLint check
+        working-directory: front
+        run: npm run lint
+
+      - name: Next.js production build
+        working-directory: front
+        env:
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api/v1
+          API_INTERNAL_URL: http://127.0.0.1:8000/api/v1
+        run: npm run build
