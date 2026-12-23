@@ -35,6 +35,7 @@ services:
     environment:
       DB_HOST: postgres
       REDIS_HOST: redis
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?Set REVALIDATE_SECRET}
     volumes:
       - back_storage:/var/www/html/storage/app/public
 
@@ -52,7 +53,7 @@ services:
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://yourdomain.com}
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://yourdomain.com/api/v1}
       API_INTERNAL_URL: http://nginx/api/v1
-      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-geotours-revalidate}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?Set REVALIDATE_SECRET}
 
   nginx:
     image: nginx:1.27-alpine
