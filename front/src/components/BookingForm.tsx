@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/price";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import {
@@ -40,8 +41,8 @@ export function BookingForm({
     text: string;
   } | null>(null);
 
-  const unitPrice = Math.round(tour.price);
-  const totalPrice = unitPrice * guestsCount;
+  const unitPrice = formatPrice(tour.price);
+  const totalPrice = formatPrice(tour.price, guestsCount);
   const whatsappHref = buildWhatsAppUrl(messengers, tour.title);
   const telegramHref = buildTelegramUrl(messengers, tour.title, tour.id);
 
@@ -68,6 +69,11 @@ export function BookingForm({
       return;
     }
 
+    if (preferredDate && preferredDate < today) {
+      setFeedback({ ok: false, text: "Выберите сегодняшнюю или будущую дату." });
+      return;
+    }
+    if (!event.currentTarget.reportValidity()) return;
     setSubmitting(true);
     setFeedback(null);
 
@@ -104,7 +110,7 @@ export function BookingForm({
       id="booking-card"
       className="bg-surface-container-lowest p-6 sm:p-7 rounded-2xl shadow-card-hover flex flex-col gap-6 scroll-mt-24"
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col">
           <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-on-surface-variant">
             Цена за участника
@@ -159,15 +165,15 @@ export function BookingForm({
           <span className="text-xs font-semibold text-on-surface">
             Количество участников
           </span>
-          <div className="flex items-center justify-between p-2 rounded-xl bg-surface-container-low">
-            <span className="text-sm text-on-surface px-2">Участники тура</span>
+          <div className="flex items-center justify-between max-[400px]:justify-center p-2 rounded-xl bg-surface-container-low">
+            <span className="text-sm text-on-surface px-2 max-[400px]:sr-only">Участники тура</span>
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 aria-label="Уменьшить количество участников"
                 disabled={guestsCount <= 1}
                 onClick={() => setGuestsCount((prev) => Math.max(1, prev - 1))}
-                className="w-9 h-9 rounded-lg bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold hover:bg-surface-container shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-10 h-10 rounded-lg bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold hover:bg-surface-container shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 -
               </button>
@@ -179,7 +185,7 @@ export function BookingForm({
                 aria-label="Увеличить количество участников"
                 disabled={guestsCount >= 20}
                 onClick={() => setGuestsCount((prev) => Math.min(20, prev + 1))}
-                className="w-9 h-9 rounded-lg bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold hover:bg-surface-container shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-10 h-10 rounded-lg bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold hover:bg-surface-container shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 +
               </button>
@@ -187,13 +193,13 @@ export function BookingForm({
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-surface-container flex items-center justify-between">
+        <div className="p-3.5 rounded-xl bg-surface-container flex flex-wrap items-center justify-between">
           <span className="text-xs font-medium text-on-surface-variant">
             Ориентировочно итого:
           </span>
           <span className="font-display text-lg font-bold text-primary">
             {tour.currency}
-            {totalPrice}
+            <span aria-live="polite">{totalPrice}</span>
           </span>
         </div>
 

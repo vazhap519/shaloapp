@@ -1,3 +1,4 @@
+import { formatPrice } from "@/lib/price";
 import Link from "next/link";
 import { ArrowRightIcon, ClockIcon, StarIcon } from "@/components/Icons";
 import type { TourListItem } from "@/types/api";
@@ -7,9 +8,7 @@ interface TourCardProps {
 }
 
 export function TourCard({ tour }: TourCardProps) {
-  const formattedPrice = Number.isInteger(tour.price)
-    ? tour.price.toString()
-    : tour.price.toFixed(0);
+  const formattedPrice = formatPrice(tour.price);
 
   return (
     <article className="group flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1">
@@ -77,12 +76,12 @@ export function TourCard({ tour }: TourCardProps) {
           </p>
         </div>
 
-        <div className="pt-4 bg-surface-container-low -mx-6 -mb-6 px-6 py-4 rounded-b-2xl flex items-center justify-between gap-4">
+        <div className="pt-4 bg-surface-container-low -mx-6 -mb-6 px-6 py-4 rounded-b-2xl flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col">
             <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-on-surface-variant">
               Стоимость
             </span>
-            <div className="flex items-baseline gap-1">
+            <div className="flex flex-wrap items-baseline gap-1">
               <span className="font-display text-[22px] font-bold text-primary">
                 от {tour.currency}
                 {formattedPrice}

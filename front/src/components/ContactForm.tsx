@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { formatPrice } from "@/lib/price";
+import { useRef, useState, type FormEvent } from "react";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -28,6 +29,7 @@ export function ContactForm({ tours }: ContactFormProps) {
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(true);
   const [website, setWebsite] = useState("");
+  const submission = useRef<string | undefined>(undefined);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
     ok: boolean;
@@ -36,6 +38,7 @@ export function ContactForm({ tours }: ContactFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
     const trimmedName = name.trim();
     const trimmedContact = contactInfo.trim();
 
@@ -65,7 +68,9 @@ export function ContactForm({ tours }: ContactFormProps) {
 
     const parsedTourId = selectedTourId ? Number(selectedTourId) : null;
 
+    submission.current ??= globalThis.crypto?.randomUUID?.();
     const result = await submitInquiry({
+      request_id: submission.current,
       name: trimmedName,
       contact_info: trimmedContact,
       tour_id: parsedTourId,
@@ -78,6 +83,7 @@ export function ContactForm({ tours }: ContactFormProps) {
     setFeedback({ ok: result.ok, text: result.message });
 
     if (result.ok) {
+      submission.current = undefined;
       trackLeadConversion("contact", preferredChannel);
       setName("");
       setContactInfo("");
@@ -170,7 +176,7 @@ export function ContactForm({ tours }: ContactFormProps) {
             {tours.map((tour) => (
               <option key={tour.id} value={String(tour.id)}>
                 {tour.title} ({tour.duration_days}, от {tour.currency}
-                {Math.round(tour.price)})
+                {formatPrice(tour.price)})
               </option>
             ))}
           </select>

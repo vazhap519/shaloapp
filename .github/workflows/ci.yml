@@ -87,6 +87,24 @@ jobs:
         working-directory: front
         env:
           NEXT_PUBLIC_SITE_URL: http://localhost:3000
-          NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api/v1
-          API_INTERNAL_URL: http://127.0.0.1:8000/api/v1
-        run: npm run build
+          NEXT_PUBLIC_API_URL: /api/v1
+          API_INTERNAL_URL: http://127.0.0.1:8101
+        run: |
+          node ../deploy/qa/tour-fixtures.cjs &
+          fixture=$!
+          trap 'kill "$fixture"' EXIT
+          npm run build
+      - name: Tourist journeys in mobile and desktop Chrome
+        env:
+          API_INTERNAL_URL: http://127.0.0.1:8101
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/journey" playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/journey/node_modules"
+          export CHROME_PATH="$(command -v google-chrome)"
+          node deploy/qa/tour-fixtures.cjs &
+          fixture=$!
+          (cd front && exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3101) &
+          site=$!
+          trap 'kill "$site" "$fixture"' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:3101/ -o /dev/null
+          node deploy/qa/tour-journey.cjs

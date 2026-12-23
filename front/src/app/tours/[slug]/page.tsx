@@ -1,3 +1,4 @@
+import { formatPrice } from "@/lib/price";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -134,7 +135,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
     .filter((candidate) => candidate.slug !== tour.slug)
     .slice(0, 3);
 
-  const unitPrice = Math.round(tour.price);
+  const unitPrice = formatPrice(tour.price);
   const tourCanonicalUrl = tour.canonical_url || `${SITE_URL}/tours/${tour.slug}`;
   const isoCurrency = currencyToIsoCode(tour.currency);
   const allImages = Array.from(
@@ -566,36 +567,40 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                   </h2>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="bg-surface-container-lowest p-6 rounded-2xl shadow-card flex flex-col gap-4">
-                    <div className="flex items-center gap-2.5 text-secondary font-display text-lg font-semibold">
-                      <CheckCircleIcon className="w-6 h-6 shrink-0" />
-                      <span>В стоимость включено:</span>
+                <div className={tour.included.length && tour.excluded.length ? "grid md:grid-cols-2 gap-6" : "grid gap-6"}>
+                  {tour.included.length > 0 && (
+                    <div className="bg-surface-container-lowest p-6 rounded-2xl shadow-card flex flex-col gap-4">
+                      <div className="flex items-center gap-2.5 text-secondary font-display text-lg font-semibold">
+                        <CheckCircleIcon className="w-6 h-6 shrink-0" />
+                        <span>В стоимость включено:</span>
+                      </div>
+                      <ul className="flex flex-col gap-3 text-sm sm:text-base text-on-surface">
+                        {tour.included.map((item) => (
+                          <li key={item} className="flex items-start gap-2.5">
+                            <CheckCircleIcon className="w-5 h-5 text-secondary shrink-0 mt-0.5" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <ul className="flex flex-col gap-3 text-sm sm:text-base text-on-surface">
-                      {tour.included.map((item) => (
-                        <li key={item} className="flex items-start gap-2.5">
-                          <CheckCircleIcon className="w-5 h-5 text-secondary shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  )}
 
-                  <div className="bg-surface-container-lowest p-6 rounded-2xl shadow-card flex flex-col gap-4">
-                    <div className="flex items-center gap-2.5 text-error font-display text-lg font-semibold">
-                      <XCircleIcon className="w-6 h-6 shrink-0" />
-                      <span>Оплачивается отдельно:</span>
+                  {tour.excluded.length > 0 && (
+                    <div className="bg-surface-container-lowest p-6 rounded-2xl shadow-card flex flex-col gap-4">
+                      <div className="flex items-center gap-2.5 text-error font-display text-lg font-semibold">
+                        <XCircleIcon className="w-6 h-6 shrink-0" />
+                        <span>Оплачивается отдельно:</span>
+                      </div>
+                      <ul className="flex flex-col gap-3 text-sm sm:text-base text-on-surface">
+                        {tour.excluded.map((item) => (
+                          <li key={item} className="flex items-start gap-2.5">
+                            <XCircleIcon className="w-5 h-5 text-error shrink-0 mt-0.5" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <ul className="flex flex-col gap-3 text-sm sm:text-base text-on-surface">
-                      {tour.excluded.map((item) => (
-                        <li key={item} className="flex items-start gap-2.5">
-                          <XCircleIcon className="w-5 h-5 text-error shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  )}
                 </div>
               </section>
             )}

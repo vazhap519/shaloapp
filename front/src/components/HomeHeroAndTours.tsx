@@ -53,7 +53,7 @@ function matchesSearch(
   }
 
   const haystack =
-    `${tour.title} ${tour.route_summary ?? ""} ${tour.short_description} ${tour.category}`.toLowerCase();
+    `${tour.title} ${tour.region ?? ""} ${tour.route_summary ?? ""} ${tour.short_description} ${tour.category}`.toLowerCase();
 
   if (destination === "kazbegi" && !haystack.includes("казбек")) return false;
   if (destination === "kakheti" && !haystack.includes("кахет")) return false;
@@ -190,7 +190,7 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
                 >
                   <option value="any">Любая</option>
                   <option value="1day">1 день (без ночевки)</option>
-                  <option value="multiday">Многодневные (4–7 дней)</option>
+                  <option value="multiday">Многодневные</option>
                 </select>
               </label>
 
@@ -264,9 +264,9 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
           </div>
 
           <div
-            role="tablist"
+            role="group"
             aria-label="Фильтр туров по категориям"
-            className="flex flex-wrap items-center gap-2 p-1.5 bg-surface-container-low rounded-full"
+            className="flex flex-wrap items-center gap-2 p-1.5 bg-surface-container-low rounded-2xl lg:rounded-full"
           >
             {CATEGORY_PILLS.map((option) => {
               const isSelected = categoryPill === option.key;
@@ -274,8 +274,7 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
                 <button
                   key={option.key}
                   type="button"
-                  role="tab"
-                  aria-selected={isSelected}
+                  aria-pressed={isSelected}
                   onClick={() => setCategoryPill(option.key)}
                   className={
                     isSelected
@@ -296,7 +295,7 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
             <option value="">Все регионы</option>
             {regions.map(r => <option key={r}>{r}</option>)}
           </select>}
-          {currency && <input type="number" min="0" className="max-w-full border rounded-xl p-3" aria-label="Максимальная цена" placeholder={`Цена до (${currency})`} value={limit} onChange={e => setLimit(e.target.value)} />}
+          {currency && <input type="number" min="0" step="0.01" className="max-w-full border rounded-xl p-3" aria-label="Максимальная цена" placeholder={`Цена до (${currency})`} value={limit} onChange={e => setLimit(e.target.value)} />}
           <span aria-live="polite">Найдено: {filteredTours.length}</span>
           <button type="button" onClick={resetAllFilters}>Сбросить</button>
         </div>

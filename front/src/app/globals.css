@@ -68,6 +68,15 @@
     }
   }
 
+  @media (max-width: 767px) {
+    html {
+      scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+    }
+    input, select, textarea {
+      scroll-margin-top: 6rem;
+    }
+  }
+
   body {
     background-color: var(--color-surface);
     color: var(--color-on-surface);
