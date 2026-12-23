@@ -35,6 +35,10 @@ final class InquiryEmailNotifier
             'Контакт: ' . $inquiry->contact_info,
         ];
 
+        if ($inquiry->confirmation_email) {
+            $lines[] = 'Email: '.$inquiry->confirmation_email;
+        }
+
         if ($inquiry->tour !== null) {
             $lines[] = 'Тур: ' . $inquiry->tour->title;
         }

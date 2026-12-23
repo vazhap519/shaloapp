@@ -132,6 +132,7 @@ class SettingResource extends JsonResource
             'messengers' => [
                 'whatsapp_number' => $this->whatsapp_number,
                 'whatsapp_url' => $this->whatsapp_url,
+                'email_receipts_enabled' => config('mail.default') === 'smtp' && config('mail.receipts'),
                 'telegram_bot_enabled' => (bool) config('services.telegram.enabled'),
                 'telegram_username' => $this->telegram_username,
                 'telegram_url' => $this->telegram_url,

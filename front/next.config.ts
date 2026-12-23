@@ -48,6 +48,7 @@ const nextConfig: NextConfig = {
     staticGenerationMaxConcurrency: 2,
   },
   images: {
+    formats: ["image/avif", "image/webp"],
     unoptimized: process.env.NODE_ENV !== "production",
     remotePatterns,
   },

@@ -39,6 +39,7 @@ export interface TourListItem {
 }
 
 export interface Tour extends TourListItem {
+  available_dates?: string[];
   route_distance: string | null;
   route_elevation: string | null;
   transport_type: string | null;
@@ -216,6 +217,7 @@ export interface MessengerSettings {
   whatsapp_number: string;
   whatsapp_url: string;
   telegram_bot_enabled?: boolean;
+  email_receipts_enabled?: boolean;
   telegram_username: string;
   telegram_url: string;
 }
@@ -247,6 +249,8 @@ export interface SiteSettings {
 }
 
 export interface InquiryPayload {
+  request_id?: string;
+  confirmation_email?: string;
   name: string;
   contact_info: string;
   tour_id?: number | null;

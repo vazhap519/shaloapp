@@ -72,13 +72,12 @@ export async function generateMetadata({
   const ogTitle = tour.og_title || title;
   const ogDescription = tour.og_description || description;
   const canonical = tour.canonical_url || `/tours/${tour.slug}`;
-  const ogImages = tour.main_image
+  const cover = tour.main_image || tour.gallery.find(Boolean);
+  const ogImages = cover
     ? [
         {
-          url: tour.main_image,
+          url: cover,
           alt: tour.image_alt || tour.title,
-          width: 1200,
-          height: 630,
         },
       ]
     : undefined;
@@ -101,7 +100,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: ogTitle,
       description: ogDescription,
-      images: tour.main_image ? [tour.main_image] : undefined,
+      images: cover ? [cover] : undefined,
     },
   };
 }
@@ -199,7 +198,6 @@ export default async function TourDetailPage({ params }: TourPageProps) {
         "@type": "Offer",
         price: String(tour.price),
         priceCurrency: isoCurrency,
-        availability: "https://schema.org/InStock",
         url: tourCanonicalUrl,
       },
     },
@@ -217,7 +215,6 @@ export default async function TourDetailPage({ params }: TourPageProps) {
         "@type": "Offer",
         price: String(tour.price),
         priceCurrency: isoCurrency,
-        availability: "https://schema.org/InStock",
         url: tourCanonicalUrl,
       },
       ...(tour.reviews_count > 0
@@ -466,6 +463,16 @@ export default async function TourDetailPage({ params }: TourPageProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* LEFT COLUMN (8 COLS) */}
           <div className="lg:col-span-8 flex flex-col gap-12">
+            {(tour.route_map_image || tour.map_embed_url?.startsWith("https://")) && (
+              <section className="grid gap-3">
+                <h2 className="text-xl font-bold">Карта маршрута</h2>
+                {tour.route_map_image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={tour.route_map_image} alt={`Маршрут — ${tour.title}`} loading="lazy" className="w-full rounded-xl" />
+                )}
+                {tour.map_embed_url?.startsWith("https://") && <a className="underline" href={tour.map_embed_url} rel="noopener noreferrer" target="_blank">Открыть карту</a>}
+              </section>
+            )}
             {/* SEO Highlights Box */}
             {tour.highlights.length > 0 && (
               <section className="bg-surface-container-lowest p-6 sm:p-7 rounded-2xl shadow-card flex flex-col gap-4">

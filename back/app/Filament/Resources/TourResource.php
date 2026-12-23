@@ -154,6 +154,14 @@ class TourResource extends Resource
                             ->numeric()
                             ->default(0),
 
+                        Repeater::make('available_dates')
+                            ->simple(\Filament\Forms\Components\DatePicker::make('date')->required())
+                            ->label('Доступные даты поездки')
+                            ->helperText('Если список пуст, дату можно согласовать с гидом.')
+                            ->addActionLabel('Добавить дату')
+                            ->defaultItems(0)
+                            ->columnSpanFull(),
+
                         Toggle::make('is_active')
                             ->label('Активен (отображать на сайте)')
                             ->default(true)
@@ -201,6 +209,15 @@ class TourResource extends Resource
                             ->maxLength(220)
                             ->placeholder('Троицкая церковь Гергети на фоне горы Казбек — тур по Грузии')
                             ->columnSpanFull(),
+
+                        SpatieMediaLibraryFileUpload::make('route_map_image')
+                            ->label('Карта маршрута')
+                            ->collection('route_map_image')
+                            ->image(),
+
+                        TextInput::make('map_embed_url')
+                            ->label('Ссылка на маршрут в картах')
+                            ->url()->maxLength(255),
 
                         TextInput::make('video_url')
                             ->label('Видео о туре (ссылка YouTube / Vimeo)')

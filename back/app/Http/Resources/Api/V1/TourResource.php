@@ -75,6 +75,7 @@ class TourResource extends JsonResource
             'route_distance' => $this->route_distance,
             'route_elevation' => $this->route_elevation,
             'transport_type' => $this->transport_type,
+            'available_dates' => $this->available_dates ?: [],
             'map_embed_url' => $this->map_embed_url,
             'route_map_image' => $routeMapImageUrl,
             'group_size' => $this->group_size,

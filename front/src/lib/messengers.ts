@@ -14,7 +14,7 @@ export function buildWhatsAppUrl(
   const digits = messengers.whatsapp_number.replace(/\D/g, "");
   const baseUrl = digits
     ? `https://wa.me/${digits}`
-    : messengers.whatsapp_url || "https://wa.me/995555123456";
+    : messengers.whatsapp_url || "https://wa.me/995557994909";
 
   if (!tourTitle || tourTitle.trim().length === 0) {
     return baseUrl;

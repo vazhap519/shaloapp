@@ -17,6 +17,8 @@ class StoreInquiryRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'request_id' => ['nullable', 'uuid'],
+            'confirmation_email' => ['nullable', 'email:rfc', 'max:254'],
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'contact_info' => ['required', 'string', 'min:4', 'max:180'],
             'tour_id' => ['nullable', 'integer', 'exists:tours,id'],
@@ -31,6 +33,21 @@ class StoreInquiryRequest extends FormRequest
     /**
      * @return array<string, string>
      */
+    public function after(): array
+    {
+        return [function (\Illuminate\Validation\Validator $validator): void {
+            if ($validator->errors()->isNotEmpty() || ! $this->filled('tour_id') || ! $this->filled('preferred_date')) {
+                return;
+            }
+            $tour = \App\Models\Tour::find($this->integer('tour_id'));
+            $dates = $tour?->available_dates ?? [];
+            $date = $this->input('preferred_date');
+            if ($dates && (! in_array($date, $dates, true) || $date < now('Asia/Tbilisi')->toDateString())) {
+                $validator->errors()->add('preferred_date', 'Эта дата недоступна. Выберите другую дату.');
+            }
+        }];
+    }
+
     public function messages(): array
     {
         return [

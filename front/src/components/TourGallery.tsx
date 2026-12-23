@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CloseIcon } from "@/components/Icons";
 
 interface TourGalleryProps {
@@ -20,6 +20,19 @@ export function TourGallery({
     new Set([mainImage, ...gallery].filter((src): src is string => Boolean(src)))
   );
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    function navigate(event: KeyboardEvent) {
+      if (event.key === "Escape") setLightboxIndex(null);
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        const delta = event.key === "ArrowRight" ? 1 : -1;
+        setLightboxIndex(i => i === null ? null : (i + delta + images.length) % images.length);
+      }
+    }
+    window.addEventListener("keydown", navigate);
+    return () => window.removeEventListener("keydown", navigate);
+  }, [lightboxIndex, images.length]);
 
   if (images.length === 0) {
     return null;
@@ -58,7 +71,7 @@ export function TourGallery({
                 } relative group overflow-hidden rounded-2xl shadow-sm bg-surface-container text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <img loading="lazy" decoding="async"
                   src={src}
                   alt={
                     index === 0

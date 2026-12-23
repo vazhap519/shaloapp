@@ -74,6 +74,41 @@ class InquiriesApiTest extends TestCase
             ->assertJsonPath('errors.contact_info.0', 'Укажите телефон, WhatsApp или Telegram для связи.');
     }
 
+    public function test_repeat_submission_is_stored_once_and_keeps_history(): void
+    {
+        \Illuminate\Support\Facades\Queue::fake();
+        config(['mail.default' => 'smtp', 'mail.receipts' => true]);
+        $payload = [
+            'request_id' => (string) \Illuminate\Support\Str::uuid(),
+            'confirmation_email' => 'guest@example.test',
+            'name' => 'Анна',
+            'contact_info' => 'qa@example.test',
+        ];
+        $this->postJson('/api/v1/inquiries', $payload)->assertCreated();
+        $this->postJson('/api/v1/inquiries', $payload)->assertCreated();
+        $this->assertDatabaseCount('inquiries', 1);
+        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendInquiryReceipt::class, 1);
+        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendInquiryNotificationsJob::class, 1);
+        $row = Inquiry::firstOrFail();
+        $row->update(['status' => Inquiry::STATUS_IN_PROGRESS]);
+        $row->update(['status' => Inquiry::STATUS_CONFIRMED]);
+        $this->assertSame(['in_progress', 'confirmed'], array_column($row->fresh()->status_history, 'to'));
+    }
+
+    public function test_dates_match_the_tour_schedule(): void
+    {
+        $tour = Tour::create([
+            'title' => 'Test', 'slug' => 'calendar-test', 'short_description' => 'Test',
+            'full_description' => 'Test', 'duration_days' => '1', 'price' => 100,
+            'available_dates' => ['2099-04-01'],
+        ]);
+        $payload = ['tour_id' => $tour->id, 'name' => 'Test', 'contact_info' => 'qa@example.test'];
+        $this->postJson('/api/v1/inquiries', $payload + ['preferred_date' => '2099-04-02'])
+            ->assertJsonValidationErrors('preferred_date');
+        $this->postJson('/api/v1/inquiries', $payload + ['preferred_date' => '2099-04-01'])
+            ->assertCreated();
+    }
+
     public function test_store_rejects_filled_honeypot_website_field(): void
     {
         $response = $this->postJson('/api/v1/inquiries', [

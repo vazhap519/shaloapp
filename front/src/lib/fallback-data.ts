@@ -55,9 +55,9 @@ export const FALLBACK_SETTINGS: SiteSettings = {
     },
   },
   contacts: {
-    phone: "+995 555 123 456",
-    email: "info@geotours.ge",
-    booking_email: "booking@geotours.ge",
+    phone: "+995 557 994 909",
+    email: "shalvatsikarishvili8@gmail.com",
+    booking_email: "shalvatsikarishvili8@gmail.com",
     address: "Работаем онлайн по всей Грузии",
     address_landmark:
       "Онлайн-консультация и бронирование 24/7. Трансфер прямо от вашего отеля.",
@@ -69,8 +69,8 @@ export const FALLBACK_SETTINGS: SiteSettings = {
     gallery: [],
   },
   messengers: {
-    whatsapp_number: "995555123456",
-    whatsapp_url: "https://wa.me/995555123456",
+    whatsapp_number: "995557994909",
+    whatsapp_url: "https://wa.me/995557994909",
     telegram_username: "geotours_ge",
     telegram_url: "https://t.me/geotours_ge",
   },

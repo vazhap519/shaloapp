@@ -85,9 +85,15 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/20 shadow-[0_-8px_24px_rgba(30,35,42,0.08)]">
         {/* Messenger Strip */}
         <div className="px-3 py-2 flex items-center justify-between gap-2 bg-surface-container-low/90 border-b border-outline-variant/15">
-          <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wide truncate">
-            {activeTourTitle ? "Уточнить по туру:" : "Связаться с гидом:"}
-          </span>
+          {activeTourTitle ? (
+            <a href="#booking-card" className="rounded-full bg-primary text-on-primary px-3 py-2 font-semibold text-xs">
+              Забронировать
+            </a>
+          ) : (
+            <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wide truncate">
+              Связаться с гидом:
+            </span>
+          )}
           <div className="flex items-center gap-2 shrink-0">
             <a
               href={whatsappHref}
@@ -97,7 +103,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
               className="px-3 py-1.5 rounded-full bg-[#25D366] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
             >
               <WhatsAppIcon className="w-3.5 h-3.5" />
-              <span>WhatsApp</span>
+              <span className={activeTourTitle ? "max-[390px]:sr-only" : ""}>WhatsApp</span>
             </a>
             <a
               href={telegramHref}
@@ -107,7 +113,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
               className="px-3 py-1.5 rounded-full bg-[#0088cc] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
             >
               <TelegramIcon className="w-3.5 h-3.5" />
-              <span>Telegram</span>
+              <span className={activeTourTitle ? "max-[390px]:sr-only" : ""}>Telegram</span>
             </a>
           </div>
         </div>

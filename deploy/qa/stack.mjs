@@ -12,15 +12,18 @@ async function waitFor(check) {
 await waitFor(async () => (await fetch('http://nginx/')).ok);
 const response = await fetch(api+'inquiries', {
   method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'},
-  body:JSON.stringify({name:'Queue Test', contact_info:'+7 999 123-45-67'})
+  body:JSON.stringify({name:'Queue Test', confirmation_email:'guest@example.test', contact_info:'+7 999 123-45-67'})
 });
 assert.equal(response.status,201,await response.text());
 await waitFor(async () => {
   const inbox = await (await fetch('http://mail:8025/api/v1/messages')).json();
-  if (!inbox.total) return false;
-  assert.equal(inbox.total,1);
-  assert.equal(inbox.messages[0].To[0].Address,'desk@example.test');
-  assert.match(inbox.messages[0].Subject,/Queue Test/);
+  if (inbox.total<2) return false;
+  assert.equal(inbox.total,2);
+  const desk = inbox.messages.find(m=>m.To[0].Address==='desk@example.test');
+  const guest = inbox.messages.find(m=>m.To[0].Address==='guest@example.test');
+  assert.match(desk.Subject,/Queue Test/);
+  assert.match(guest.Subject,/получена/);
+  console.log('Guest receipt verified');
   console.log('SMTP delivery verified');
   return true;
 });

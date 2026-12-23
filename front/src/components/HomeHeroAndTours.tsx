@@ -30,7 +30,7 @@ const CATEGORY_PILLS: FilterOption[] = [
 ];
 
 function isOneDayTour(tour: TourListItem): boolean {
-  return tour.duration_days.toLowerCase().includes("1 день");
+  return /^1\s+день(?=\s|$)/u.test(tour.duration_days.trim().toLowerCase());
 }
 
 function matchesSearch(
@@ -87,12 +87,20 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
   const [duration, setDuration] = useState<string>("any");
   const [format, setFormat] = useState<string>("all");
 
+  const [query, setQuery] = useState("");
+  const [region, setRegion] = useState("");
+  const [limit, setLimit] = useState("");
+  const regions = [...new Set(tours.flatMap(t => t.region ? [t.region] : []))].sort();
+  const currency = new Set(tours.map(t => t.currency)).size === 1 ? tours[0].currency : "";
   const filteredTours = useMemo(
     () =>
       tours.filter((tour) =>
+        (!region || tour.region === region) &&
+        (!currency || !limit || tour.price <= Number(limit)) &&
+        [tour.title, tour.region, tour.route_summary, tour.short_description].join(" ").toLowerCase().includes(query.trim().toLowerCase()) &&
         matchesSearch(tour, categoryPill, destination, duration, format)
       ),
-    [tours, categoryPill, destination, duration, format]
+    [tours, query, region, currency, limit, categoryPill, destination, duration, format]
   );
 
   function handleHeroSearchSubmit(event: FormEvent<HTMLFormElement>) {
@@ -102,6 +110,9 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
   }
 
   function resetAllFilters() {
+    setQuery("");
+    setRegion("");
+    setLimit("");
     setCategoryPill("all");
     setDestination("all");
     setDuration("any");
@@ -279,6 +290,16 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
           </div>
         </div>
 
+        <div className="flex flex-wrap gap-3 mb-6 items-center">
+          <input className="min-w-0 flex-auto border rounded-xl p-3" type="search" aria-label="Поиск туров" placeholder="Поиск туров" value={query} onChange={e => setQuery(e.target.value)} />
+          {!!regions.length && <select className="max-w-full border rounded-xl p-3" aria-label="Регион" value={region} onChange={e => setRegion(e.target.value)}>
+            <option value="">Все регионы</option>
+            {regions.map(r => <option key={r}>{r}</option>)}
+          </select>}
+          {currency && <input type="number" min="0" className="max-w-full border rounded-xl p-3" aria-label="Максимальная цена" placeholder={`Цена до (${currency})`} value={limit} onChange={e => setLimit(e.target.value)} />}
+          <span aria-live="polite">Найдено: {filteredTours.length}</span>
+          <button type="button" onClick={resetAllFilters}>Сбросить</button>
+        </div>
         {filteredTours.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredTours.map((tour) => (

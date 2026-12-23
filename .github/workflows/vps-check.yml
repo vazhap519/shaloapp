@@ -51,5 +51,10 @@ jobs:
           snapshot=$(bash deploy/vps/backup.sh)
           QA_MARKER=sample bash deploy/vps/verify-restore.sh "$snapshot"
           bash deploy/vps/monitor.sh
+      - name: Mobile Chromium smoke test
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/mobile" playwright-core@1.56.1 web-vitals@5.1.0
+          network=$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}' "$(docker compose ps -q front)")
+          docker run --rm -i --network "$network" -e NODE_PATH=/test/node_modules -v "$RUNNER_TEMP/mobile:/test:ro" mcr.microsoft.com/playwright:v1.56.1-noble node < deploy/qa/mobile.cjs
       - if: failure()
         run: docker compose logs --tail=15 nginx back edge front

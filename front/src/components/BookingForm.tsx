@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import {
   CheckCircleIcon,
   ShieldCheckIcon,
@@ -26,6 +26,10 @@ export function BookingForm({
 }: BookingFormProps) {
   const [guestsCount, setGuestsCount] = useState<number>(2);
   const [preferredDate, setPreferredDate] = useState<string>("");
+  const submission = useRef<string | undefined>(undefined);
+  const [email, setEmail] = useState("");
+  const dates = [...new Set(tour.available_dates ?? [])].sort();
+  const today = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Tbilisi"}).format(new Date());
   const [name, setName] = useState<string>("");
   const [contactInfo, setContactInfo] = useState<string>("");
   const [message, setMessage] = useState<string>("");
@@ -47,6 +51,7 @@ export function BookingForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
     const trimmedName = name.trim();
     const trimmedContact = contactInfo.trim();
 
@@ -66,7 +71,10 @@ export function BookingForm({
     setSubmitting(true);
     setFeedback(null);
 
+    submission.current ??= globalThis.crypto?.randomUUID?.();
     const result = await submitInquiry({
+      request_id: submission.current,
+      confirmation_email: messengers.email_receipts_enabled ? email.trim() || undefined : undefined,
       name: trimmedName,
       contact_info: trimmedContact,
       tour_id: tour.id,
@@ -86,6 +94,8 @@ export function BookingForm({
       setName("");
       setContactInfo("");
       setMessage("");
+      setEmail("");
+      submission.current = undefined;
     }
   }
 
@@ -130,13 +140,19 @@ export function BookingForm({
           >
             Желаемая дата поездки
           </label>
-          <input
-            id="booking-date"
-            type="date"
-            value={preferredDate}
-            onChange={(e) => setPreferredDate(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-surface-container-lowest transition-all"
-          />
+          {dates.length ? (
+            <select id="booking-date" className="w-full min-h-12 px-3 rounded-xl bg-surface-container-low text-base"
+              value={preferredDate} onChange={(e) => setPreferredDate(e.target.value)}>
+              <option value="">Согласовать с гидом</option>
+              {dates.filter(day => day >= today).map(day => (
+                <option key={day} value={day}>{day.split("-").reverse().join(".")}</option>
+              ))}
+            </select>
+          ) : (
+            <input id="booking-date" type="date" min={today} value={preferredDate}
+              onChange={(e) => setPreferredDate(e.target.value)}
+              className="w-full min-h-12 px-3 rounded-xl bg-surface-container-low text-base" />
+          )}
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -190,13 +206,15 @@ export function BookingForm({
           </label>
           <input
             id="booking-name"
+            autoComplete="name"
+            maxLength={120}
             type="text"
             required
             minLength={2}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Анна или Георгий"
-            className="w-full px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-surface-container-lowest transition-all"
+            className="w-full px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-surface-container-lowest transition-all"
           />
         </div>
 
@@ -210,15 +228,26 @@ export function BookingForm({
           </label>
           <input
             id="booking-contact"
+            autoComplete="tel"
+            maxLength={180}
             type="text"
             required
             minLength={5}
             value={contactInfo}
             onChange={(e) => setContactInfo(e.target.value)}
             placeholder="+7 999 123-45-67 или @username"
-            className="w-full px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-surface-container-lowest transition-all"
+            className="w-full px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-surface-container-lowest transition-all"
           />
         </div>
+
+        {messengers.email_receipts_enabled && (
+          <label className="flex flex-col gap-2 text-xs font-semibold">
+            Получить подтверждение заявки на почту (необязательно)
+            <input type="email" autoComplete="email" maxLength={254} value={email}
+              placeholder="name@example.com" onChange={e => setEmail(e.target.value)}
+              className="w-full rounded-xl bg-surface-container-low px-4 py-3 text-base" />
+          </label>
+        )}
 
         <div className="flex flex-col gap-1.5">
           <label
@@ -233,7 +262,7 @@ export function BookingForm({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Например: нужен трансфер из отеля в Старом Тбилиси"
-            className="w-full px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-surface-container-lowest transition-all resize-none"
+            className="w-full px-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-surface-container-lowest transition-all resize-none"
           />
         </div>
 

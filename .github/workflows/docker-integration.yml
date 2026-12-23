@@ -74,6 +74,7 @@ jobs:
           CACHE_STORE=redis
           SESSION_DRIVER=file
           MAIL_MAILER=smtp
+          MAIL_SEND_RECEIPTS=true
           MAIL_HOST=mail
           MAIL_PORT=1025
           MAIL_FROM_ADDRESS=app@example.test

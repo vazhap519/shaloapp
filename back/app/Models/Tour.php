@@ -24,6 +24,7 @@ class Tour extends Model implements HasMedia
         'region',
         'badge',
         'secondary_badge',
+        'available_dates',
         'route_summary',
         'route_distance',
         'route_elevation',
@@ -64,6 +65,7 @@ class Tour extends Model implements HasMedia
     protected function casts(): array
     {
         return [
+            'available_dates' => 'array',
             'price' => 'decimal:2',
             'rating' => 'decimal:2',
             'reviews_count' => 'integer',
