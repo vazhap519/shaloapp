@@ -43,6 +43,10 @@ jobs:
           assert.ok(css);
           assert.ok((await verify(css[0])).length>100);
           JS
+      - name: Verify a 2.9 MB multipart PNG and the Hero WebP conversion
+        run: |
+          docker compose cp deploy/qa/hero-upload.php back:/tmp/hero-upload.php
+          docker compose exec -T -u www-data back php /tmp/hero-upload.php
       - name: Back up PostgreSQL and uploads and verify an isolated restore
         run: |
           for file in deploy/vps/*.sh; do bash -n "$file"; done

@@ -89,6 +89,8 @@ class SettingResource extends Resource
                                     ->collection('hero_image')
                                     ->conversion('webp')
                                     ->image()
+                                    ->maxSize(10240)
+                                    ->helperText('До 10 МБ. Изображение будет преобразовано в WebP.')
                                     ->columnSpanFull(),
                                 TagsInput::make('hero_trust_badges')
                                     ->label('Плашки доверия под поиском в Hero')
