@@ -25,6 +25,12 @@ jobs:
           docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 90 redis postgres
           docker compose -f docker-compose.prod.yml exec -T redis redis-cli ping | grep -x PONG
 
+      - name: Validate Nginx configuration with isolated upstream names
+        run: |
+          docker run --rm --network none --add-host back:127.0.0.1 --add-host front:127.0.0.1 \
+            -v "$PWD/deploy/nginx/docker.conf:/etc/nginx/conf.d/default.conf:ro" \
+            nginx:1.27-alpine nginx -t
+
   backend:
     name: Backend PHPUnit (Laravel 13)
     runs-on: ubuntu-latest
