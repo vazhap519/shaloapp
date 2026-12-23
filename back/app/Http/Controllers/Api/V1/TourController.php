@@ -22,7 +22,7 @@ class TourController extends Controller
         $normalizedCategory = is_string($category) && $category !== '' && $category !== 'all' ? $category : 'all';
         $hostKey = md5($request->getSchemeAndHttpHost());
 
-        $payload = ApiCache::remember(
+        return ApiCache::listResponse(
             "tours:list:{$normalizedCategory}:{$hostKey}",
             fn (): array => [
                 'data' => TourListResource::collection(
@@ -30,8 +30,6 @@ class TourController extends Controller
                 )->resolve($request),
             ]
         );
-
-        return response()->json($payload);
     }
 
     public function show(Request $request, string $slug): JsonResponse

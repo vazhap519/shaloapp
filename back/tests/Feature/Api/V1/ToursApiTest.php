@@ -125,6 +125,24 @@ class ToursApiTest extends TestCase
         $this->getJson('/api/v1/tours/archived-tour')->assertStatus(404);
     }
 
+    public function test_large_cached_catalog_preserves_json_and_category_isolation(): void
+    {
+        $tour = $this->createTour([
+            'category' => 'mountain',
+            'short_description' => str_repeat('საქართველო ', 1500),
+        ]);
+        $first = $this->getJson('/api/v1/tours')->assertOk()
+            ->assertJsonPath('data.0.short_description', $tour->short_description);
+
+        $cached = $this->getJson('/api/v1/tours')->assertOk()
+            ->assertHeader('Content-Type', 'application/json');
+        $this->assertSame($first->getContent(), $cached->getContent());
+        $this->getJson('/api/v1/tours?category=sea')->assertExactJson(['data' => []]);
+
+        $tour->update(['is_active' => false]);
+        $this->getJson('/api/v1/tours')->assertExactJson(['data' => []]);
+    }
+
     public function test_updating_tour_invalidates_api_cache(): void
     {
         $tour = $this->createTour([

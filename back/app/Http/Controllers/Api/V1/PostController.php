@@ -22,7 +22,7 @@ class PostController extends Controller
         $normalizedCategory = is_string($category) && $category !== '' && $category !== 'all' ? $category : 'all';
         $hostKey = md5($request->getSchemeAndHttpHost());
 
-        $payload = ApiCache::remember(
+        return ApiCache::listResponse(
             "posts:list:{$normalizedCategory}:{$hostKey}",
             fn (): array => [
                 'data' => PostListResource::collection(
@@ -30,8 +30,6 @@ class PostController extends Controller
                 )->resolve($request),
             ]
         );
-
-        return response()->json($payload);
     }
 
     public function show(Request $request, string $slug): JsonResponse
