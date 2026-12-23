@@ -1,14 +1,10 @@
 name: Isolated endurance
 on:
-  pull_request:
-    types: [synchronize]
-    branches: [main, master]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   stack:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.ref == 'improvement/full-audit'
     runs-on: ubuntu-latest
     timeout-minutes: 100
     env:
