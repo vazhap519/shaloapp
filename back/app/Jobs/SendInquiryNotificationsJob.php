@@ -32,7 +32,7 @@ class SendInquiryNotificationsJob implements ShouldQueue
         TelegramNotifier $telegramNotifier,
         InquiryEmailNotifier $emailNotifier,
     ): void {
-        $inquiry = Inquiry::query()->with('tour')->find($this->inquiryId);
+        $inquiry = Inquiry::query()->find($this->inquiryId);
         if ($inquiry === null) {
             return;
         }

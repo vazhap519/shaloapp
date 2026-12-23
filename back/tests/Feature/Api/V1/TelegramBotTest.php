@@ -12,6 +12,7 @@ use App\Models\Tour;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpClientRequest;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -29,6 +30,29 @@ class TelegramBotTest extends TestCase
         Http::fake([
             'https://api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 101]], 200),
         ]);
+    }
+
+    public function test_disabled_notifications_skip_tour_and_duplicate_settings_queries(): void
+    {
+        config(['services.telegram.bot_token' => '']);
+        $tour = $this->createTour();
+        $inquiry = Inquiry::query()->create([
+            'name' => 'Load Test',
+            'contact_info' => 'qa@example.test',
+            'tour_id' => $tour->id,
+            'status' => Inquiry::STATUS_NEW,
+        ]);
+
+        DB::enableQueryLog();
+        try {
+            app()->call([new SendInquiryNotificationsJob($inquiry->id), 'handle']);
+            $queries = collect(DB::getQueryLog())->pluck('query');
+        } finally {
+            DB::disableQueryLog();
+        }
+
+        $this->assertCount(0, $queries->filter(fn (string $sql) => str_contains($sql, '"tours"')));
+        $this->assertCount(1, $queries->filter(fn (string $sql) => str_contains($sql, '"settings"')));
     }
 
     private function createSetting(string $secret = 'secret-qa-token'): Setting

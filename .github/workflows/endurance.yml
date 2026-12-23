@@ -1,7 +1,7 @@
 name: Isolated endurance
 on:
-  pull_request:
-    branches: [main, master]
+  push:
+    branches: [improvement/full-audit]
     paths:
       - '.github/workflows/endurance.yml'
       - 'deploy/qa/endurance/**'
@@ -63,6 +63,6 @@ jobs:
           docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U shalo -d qa_stack < deploy/qa/catalog.sql
           docker compose exec -T back php artisan cache:clear
       - name: Measure continuous mixed traffic
-        run: python3 deploy/qa/endurance/run.py 125
+        run: python3 deploy/qa/endurance/run.py 3610
       - if: failure()
         run: docker compose logs --tail=10 worker back postgres

@@ -56,7 +56,7 @@ services:
   worker:
     <<: *backend
     user: www-data
-    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    command: ["php", "artisan", "queue:work", "--sleep=1", "--tries=3", "--max-time=3600"]
     stop_grace_period: 75s
 
   front:

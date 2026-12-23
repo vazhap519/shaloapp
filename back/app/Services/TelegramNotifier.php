@@ -17,10 +17,12 @@ final class TelegramNotifier
             return;
         }
 
-        $token = $this->client->getToken();
-        $chatId = $this->client->getAdminChatId();
+        if ($this->client->getToken() === '') {
+            return;
+        }
 
-        if ($token === '' || $chatId === '') {
+        $chatId = $this->client->getAdminChatId();
+        if ($chatId === '') {
             return;
         }
 
