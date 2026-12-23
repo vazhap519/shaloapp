@@ -51,7 +51,7 @@ final class ApiCache
 
         $json = $entry['json'] ?? gzdecode(base64_decode($entry['gzip'], true));
 
-        return JsonResponse::fromJson($json);
+        return (new JsonResponse())->setJson($json);
     }
 
     public static function flush(): void
