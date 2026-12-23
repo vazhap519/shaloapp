@@ -20,7 +20,7 @@ export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
   const title = `Контакты ${settings.site_name} — туры по Грузии`;
-  const description = `Свяжитесь с командой ${settings.site_name} онлайн: телефон ${settings.contacts.phone}, WhatsApp и Telegram. Работаем по всей Грузии.`;
+  const description = `Свяжитесь с командой ${settings.site_name} онлайн: телефон ${settings.contacts.phone}, WhatsApp. Работаем по всей Грузии.`;
 
   return {
     title: formatSeoTitle(title, settings.site_name),
@@ -130,7 +130,7 @@ export default async function ContactsPage() {
                     {contacts.phone}
                   </a>
                   <span className="text-xs sm:text-sm text-on-surface-variant">
-                    Звонки и сообщения в WhatsApp, Telegram или по местному
+                    Звонки и сообщения в WhatsApp или по местному
                     номеру
                   </span>
                 </div>
@@ -145,7 +145,7 @@ export default async function ContactsPage() {
                     <WhatsAppIcon className="w-5 h-5" />
                     <span>WhatsApp</span>
                   </a>
-                  <a
+                  {telegramHref && (<a
                     href={telegramHref}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -153,7 +153,7 @@ export default async function ContactsPage() {
                   >
                     <TelegramIcon className="w-5 h-5" />
                     <span>Telegram</span>
-                  </a>
+                  </a>)}
                 </div>
               </div>
 

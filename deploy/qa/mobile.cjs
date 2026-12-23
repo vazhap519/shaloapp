@@ -9,6 +9,7 @@ const script = require('node:fs').readFileSync('/test/node_modules/web-vitals/di
       await page.addInitScript({content: script + '\n;window.metrics={}; for(const key of ["LCP","CLS","INP"]) webVitals["on"+key](m=>window.metrics[key]=m.value,{reportAllChanges:true});'});
       const response = await page.goto('http://edge/');
       assert.equal(response.status(),200);
+      assert.equal(await page.locator('a[href*="t.me/geotours_ge"]').count(),0);
       const field = page.getByLabel('Поиск туров');
       await field.tap({timeout:10000});
       await field.fill('Тбилиси');

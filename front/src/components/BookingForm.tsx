@@ -327,7 +327,7 @@ export function BookingForm({
           <WhatsAppIcon className="w-5 h-5" />
           <span>Забронировать в WhatsApp</span>
         </a>
-        <a
+        {telegramHref && (<a
           href={telegramHref}
           target="_blank"
           rel="noopener noreferrer"
@@ -336,7 +336,7 @@ export function BookingForm({
         >
           <TelegramIcon className="w-5 h-5" />
           <span>Написать в Telegram</span>
-        </a>
+        </a>)}
       </div>
 
       {/* Stitch Lead Guide Profile Badge */}

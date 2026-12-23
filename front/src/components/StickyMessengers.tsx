@@ -63,7 +63,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
             <WhatsAppIcon className="w-5 h-5" />
           </a>
 
-          <a
+          {telegramHref && (<a
             href={telegramHref}
             target="_blank"
             rel="noopener noreferrer"
@@ -77,7 +77,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
             className="w-11 h-11 rounded-full bg-[#0088cc] text-white shadow-floating hover:scale-105 active:scale-95 transition-transform flex items-center justify-center"
           >
             <TelegramIcon className="w-5 h-5" />
-          </a>
+          </a>)}
         </div>
       </aside>
 
@@ -105,7 +105,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
               <WhatsAppIcon className="w-3.5 h-3.5" />
               <span className={activeTourTitle ? "max-[390px]:sr-only" : ""}>WhatsApp</span>
             </a>
-            <a
+            {telegramHref && (<a
               href={telegramHref}
               target="_blank"
               rel="noopener noreferrer"
@@ -114,7 +114,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
             >
               <TelegramIcon className="w-3.5 h-3.5" />
               <span className={activeTourTitle ? "max-[390px]:sr-only" : ""}>Telegram</span>
-            </a>
+            </a>)}
           </div>
         </div>
 

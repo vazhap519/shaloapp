@@ -71,8 +71,8 @@ export const FALLBACK_SETTINGS: SiteSettings = {
   messengers: {
     whatsapp_number: "995557994909",
     whatsapp_url: "https://wa.me/995557994909",
-    telegram_username: "geotours_ge",
-    telegram_url: "https://t.me/geotours_ge",
+    telegram_username: "",
+    telegram_url: "",
   },
   seo: {
     default_meta_title: "GeoTours — Авторские туры по Грузии на русском языке",

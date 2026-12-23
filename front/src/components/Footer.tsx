@@ -47,7 +47,7 @@ export function Footer({ settings, tours }: FooterProps) {
                 <WhatsAppIcon className="w-3.5 h-3.5" />
                 <span>WhatsApp</span>
               </a>
-              <a
+              {telegramHref && (<a
                 href={telegramHref}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -56,7 +56,7 @@ export function Footer({ settings, tours }: FooterProps) {
               >
                 <TelegramIcon className="w-3.5 h-3.5" />
                 <span>Telegram</span>
-              </a>
+              </a>)}
             </div>
           </div>
 

@@ -94,7 +94,7 @@ export function Navbar({ settings }: NavbarProps) {
               >
                 <WhatsAppIcon className="w-4 h-4" />
               </a>
-              <a
+              {telegramHref && (<a
                 href={telegramHref}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -103,7 +103,7 @@ export function Navbar({ settings }: NavbarProps) {
                 className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:bg-[#0088cc] hover:text-white transition-colors"
               >
                 <TelegramIcon className="w-4 h-4" />
-              </a>
+              </a>)}
             </div>
           </div>
 
@@ -181,7 +181,7 @@ export function Navbar({ settings }: NavbarProps) {
                   <WhatsAppIcon className="w-4 h-4" />
                   <span>WhatsApp</span>
                 </a>
-                <a
+                {telegramHref && (<a
                   href={telegramHref}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -190,7 +190,7 @@ export function Navbar({ settings }: NavbarProps) {
                 >
                   <TelegramIcon className="w-4 h-4" />
                   <span>Telegram</span>
-                </a>
+                </a>)}
               </div>
 
               <Link

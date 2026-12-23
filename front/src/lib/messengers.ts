@@ -30,10 +30,11 @@ export function buildTelegramUrl(
   tourTitle?: string | null,
   tourId?: number | null
 ): string {
-  const cleanUsername = messengers.telegram_username.replace(/^@/, "").trim();
-  const baseUrl = cleanUsername
+  const cleanUsername = (messengers.telegram_username || "").replace(/^@/, "").trim();
+  const baseUrl = cleanUsername && cleanUsername !== "geotours_ge"
     ? `https://t.me/${cleanUsername}`
-    : messengers.telegram_url || "https://t.me/geotours_ge";
+    : messengers.telegram_url;
+  if (!baseUrl || baseUrl === "https://t.me/geotours_ge") return "";
 
   const isBotUsername = cleanUsername.length > 0 && /bot$/i.test(cleanUsername);
 
