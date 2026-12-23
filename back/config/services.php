@@ -35,6 +35,10 @@ return [
         ],
     ],
 
+    'admin' => [
+        'require_mfa' => env('ADMIN_REQUIRE_MFA', false),
+    ],
+
     'frontend' => [
         'url' => env('FRONTEND_URL', 'http://localhost:3000'),
         'revalidate_secret' => env('REVALIDATE_SECRET', 'geotours-revalidate'),

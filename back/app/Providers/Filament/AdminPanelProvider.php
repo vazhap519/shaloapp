@@ -7,6 +7,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -28,6 +29,10 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->brandName('GeoTours Admin')
             ->login()
+            ->profile()
+            ->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable(),
+            ], isRequired: (bool) config('services.admin.require_mfa'))
             ->colors([
                 'primary' => Color::hex('#C85A32'),
                 'success' => Color::hex('#2D5A43'),

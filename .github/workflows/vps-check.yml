@@ -43,5 +43,13 @@ jobs:
           assert.ok(css);
           assert.ok((await verify(css[0])).length>100);
           JS
+      - name: Back up PostgreSQL and uploads and verify an isolated restore
+        run: |
+          for file in deploy/vps/*.sh; do bash -n "$file"; done
+          docker compose exec -T back sh -c 'echo sample > storage/app/public/qa-proof.txt'
+          export BACKUP_DIR="$RUNNER_TEMP/backups"
+          snapshot=$(bash deploy/vps/backup.sh)
+          QA_MARKER=sample bash deploy/vps/verify-restore.sh "$snapshot"
+          bash deploy/vps/monitor.sh
       - if: failure()
         run: docker compose logs --tail=15 nginx back edge front
