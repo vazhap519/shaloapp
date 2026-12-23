@@ -15,6 +15,8 @@ class TelegramWebhookController extends Controller
         TelegramApiClient $client,
         TelegramBotService $bot,
     ): JsonResponse {
+        abort_unless(config('services.telegram.enabled'), 404);
+
         $expectedSecret = $client->getWebhookSecret();
 
         $providedSecret = (string) $request->header('X-Telegram-Bot-Api-Secret-Token', '');

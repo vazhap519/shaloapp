@@ -29,7 +29,6 @@ class SendInquiryNotificationsJob implements ShouldQueue
     ) {}
 
     public function handle(
-        TelegramNotifier $telegramNotifier,
         InquiryEmailNotifier $emailNotifier,
     ): void {
         $inquiry = Inquiry::query()->find($this->inquiryId);
@@ -37,7 +36,10 @@ class SendInquiryNotificationsJob implements ShouldQueue
             return;
         }
 
-        $telegramNotifier->notifyNewInquiry($inquiry);
+        if (config('services.telegram.enabled')) {
+            app(TelegramNotifier::class)->notifyNewInquiry($inquiry);
+        }
+
         $emailNotifier->notifyNewInquiry($inquiry);
     }
 }

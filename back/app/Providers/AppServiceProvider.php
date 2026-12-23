@@ -19,6 +19,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if ($this->app->runningInConsole() && config('services.telegram.enabled')) {
+            $this->commands([
+                \App\Services\Telegram\Commands\TelegramPollCommand::class,
+                \App\Services\Telegram\Commands\TelegramSetupCommand::class,
+            ]);
+        }
     }
 }

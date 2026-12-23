@@ -37,7 +37,7 @@ export function buildTelegramUrl(
 
   const isBotUsername = cleanUsername.length > 0 && /bot$/i.test(cleanUsername);
 
-  if (isBotUsername && tourId !== undefined && tourId !== null) {
+  if (messengers.telegram_bot_enabled && isBotUsername && tourId !== undefined && tourId !== null) {
     const separator = baseUrl.includes("?") ? "&" : "?";
     return `${baseUrl}${separator}start=tour_${tourId}`;
   }

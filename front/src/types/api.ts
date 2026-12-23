@@ -215,6 +215,7 @@ export interface ContactSettings {
 export interface MessengerSettings {
   whatsapp_number: string;
   whatsapp_url: string;
+  telegram_bot_enabled?: boolean;
   telegram_username: string;
   telegram_url: string;
 }

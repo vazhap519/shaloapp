@@ -291,15 +291,18 @@ class SettingResource extends Resource
                                     ->label('Яндекс.Вебмастер Verification')
                                     ->maxLength(255),
                                 TextInput::make('telegram_bot_token')
+                                    ->visible(fn (): bool => (bool) config('services.telegram.enabled'))
                                     ->label('Telegram Bot Token для уведомлений')
                                     ->password()
                                     ->revealable()
                                     ->maxLength(255),
                                 TextInput::make('telegram_chat_id')
+                                    ->visible(fn (): bool => (bool) config('services.telegram.enabled'))
                                     ->label('Telegram Chat ID для заявок')
                                     ->placeholder('-1001234567890')
                                     ->maxLength(100),
                                 TextInput::make('telegram_webhook_secret')
+                                    ->visible(fn (): bool => (bool) config('services.telegram.enabled'))
                                     ->label('Секрет Telegram Webhook (опционально)')
                                     ->password()
                                     ->revealable()

@@ -25,7 +25,10 @@ class TelegramBotTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
-        config(['services.telegram.allow_in_tests' => true]);
+        config(['services.telegram.enabled' => true, 'services.telegram.allow_in_tests' => true]);
+        if (! app('router')->has('api.v1.telegram.webhook')) {
+            app('router')->middleware('api')->prefix('api/v1')->group(base_path('routes/telegram.php'));
+        }
 
         Http::fake([
             'https://api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 101]], 200),

@@ -5,7 +5,6 @@ use App\Http\Controllers\Api\V1\InquiryController;
 use App\Http\Controllers\Api\V1\PostController;
 use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\SettingController;
-use App\Http\Controllers\Api\V1\TelegramWebhookController;
 use App\Http\Controllers\Api\V1\TourController;
 use App\Http\Controllers\Api\V1\VideoController;
 use Illuminate\Support\Facades\Route;
@@ -22,7 +21,7 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/inquiries', [InquiryController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('api.v1.inquiries.store');
-    Route::post('/telegram/webhook', TelegramWebhookController::class)
-        ->middleware('throttle:120,1')
-        ->name('api.v1.telegram.webhook');
+    if (config('services.telegram.enabled')) {
+        require __DIR__.'/telegram.php';
+    }
 });

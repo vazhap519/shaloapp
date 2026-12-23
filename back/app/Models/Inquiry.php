@@ -48,7 +48,8 @@ class Inquiry extends Model
     {
         static::updated(function (Inquiry $inquiry): void {
             if (
-                $inquiry->wasChanged('status')
+                config('services.telegram.enabled')
+                && $inquiry->wasChanged('status')
                 && filled($inquiry->telegram_chat_id)
                 && in_array(
                     $inquiry->status,

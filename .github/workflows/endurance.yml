@@ -1,7 +1,7 @@
 name: Isolated endurance
 on:
-  push:
-    branches: [improvement/full-audit]
+  pull_request:
+    branches: [main, master]
     paths:
       - '.github/workflows/endurance.yml'
       - 'deploy/qa/endurance/**'
@@ -62,6 +62,9 @@ jobs:
         run: |
           docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U shalo -d qa_stack < deploy/qa/catalog.sql
           docker compose exec -T back php artisan cache:clear
+          docker compose exec -T back php artisan route:list --json | jq -e 'all(.[]; .uri != "api/v1/telegram/webhook")'
+          docker compose exec -T back php artisan list --raw > /tmp/qa-commands
+          if grep -q '^telegram:' /tmp/qa-commands; then exit 1; fi
       - name: Measure continuous mixed traffic
         run: python3 deploy/qa/endurance/run.py 3610
       - if: failure()
