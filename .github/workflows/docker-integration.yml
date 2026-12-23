@@ -95,5 +95,24 @@ jobs:
           docker compose exec -T front node --input-type=module < deploy/qa/stack.mjs
           docker compose exec -T postgres psql -U shalo -d qa_stack -Atc 'SELECT (SELECT count(*) FROM inquiries),(SELECT count(*) FROM jobs),(SELECT count(*) FROM failed_jobs)' | grep -Fx '1|0|0'
           docker stats --no-stream
+      - name: Confirm SMTP outage is observable without losing the inquiry
+        run: |
+          docker compose stop mail
+          docker compose exec -T front node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const response = await fetch('http://nginx/api/v1/inquiries', {
+            method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'},
+            body:JSON.stringify({name:'Offline Test', contact_info:'+7 999 123-45-68'})
+          });
+          assert.equal(response.status,201);
+          JS
+          for i in {1..30}; do
+            if docker compose logs worker | grep -F 'Inquiry email delivery failed'; then
+              docker compose exec -T postgres psql -U shalo -d qa_stack -Atc 'SELECT count(*) FROM inquiries' | grep -Fx 2
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
       - if: failure()
         run: docker compose logs --tail=40 worker back nginx front mail

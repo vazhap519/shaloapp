@@ -56,8 +56,12 @@ final class InquiryEmailNotifier
                 $message->to($recipient)
                     ->subject('Новая заявка GeoTours #' . $inquiry->id . ' — ' . $inquiry->name);
             });
-        } catch (\Throwable) {
-            // Silently ignore SMTP errors so booking API response never fails
+        } catch (\Throwable $error) {
+            // Keep the booking and avoid retrying the already processed Telegram notification.
+            logger()->warning('Inquiry email delivery failed', [
+                'inquiry_id' => $inquiry->getKey(),
+                'exception_type' => $error::class,
+            ]);
         }
     }
 }
