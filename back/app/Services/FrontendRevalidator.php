@@ -14,14 +14,14 @@ final class FrontendRevalidator
             return;
         }
 
-        $frontendUrl = rtrim((string) env('FRONTEND_URL', 'http://localhost:3000'), '/');
+        $frontendUrl = rtrim((string) config('services.frontend.url'), '/');
         if ($frontendUrl === '') {
             return;
         }
 
         try {
             Http::timeout(1.5)->post($frontendUrl . '/api/revalidate', [
-                'secret' => (string) env('REVALIDATE_SECRET', 'geotours-revalidate'),
+                'secret' => (string) config('services.frontend.revalidate_secret'),
             ]);
         } catch (\Throwable) {
             // Silently ignore if frontend server is unreachable during admin edit

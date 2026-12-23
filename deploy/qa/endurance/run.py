@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 
+profile = '--profile' in sys.argv
 root = Path(__file__).parent
 duration = int(sys.argv[1])
 if not (os.getenv('GITHUB_ACTIONS') == 'true' and os.getenv('COMPOSE_PROJECT_NAME') == 'qa_stack'
@@ -49,10 +50,27 @@ def metrics():
     return {'cpu':cpu,'ram':ram,'pg':pg,'redis':redis}
 
 
+def cpu_snapshot():
+    totals = {}
+    for name in ('front','back','nginx','postgres','redis','worker','writers','readers'):
+        cid = capture('docker','inspect','-f','{{.Id}}','qa_stack-'+name+'-1')
+        paths = [Path('/sys/fs/cgroup/system.slice/docker-'+cid+'.scope/cpu.stat'),
+                 Path('/sys/fs/cgroup/docker',cid,'cpu.stat')]
+        for path in paths:
+            if path.exists():
+                totals[name]=int(path.read_text().splitlines()[0].split()[1])
+                break
+    return totals
+
+
 def launch(script, command, client):
     with (root/script).open() as source:
-        return subprocess.Popen(dc + ['-e',f'START_AT={start}', '-e',f'DURATION={duration}',
-                                      '-e',f'CLIENT={client}'] + command,
+        prefix = dc
+        if profile:
+            prefix = ['docker','exec','-i','-e','MIXED=1','-e','PACE_MS=1500']
+            command[0] = 'qa_stack-writers-1' if command[0] == 'back' else 'qa_stack-readers-1'
+        return subprocess.Popen(prefix + ['-e',f'START_AT={start}', '-e',f'DURATION={duration}',
+                                          '-e',f'CLIENT={client}'] + command,
                                 stdin=source,stdout=subprocess.PIPE,text=True)
 
 
@@ -68,9 +86,11 @@ print('BEFORE',json.dumps(metrics()),flush=True)
 start = int(time.time())+15
 writers = [launch('write.php',['back','php'],n) for n in range(10)]
 reader = launch('read.mjs',['front','node','--input-type=module'],0)
+time.sleep(max(0,start-time.time()-1))
+initial = cpu_snapshot() if profile else {}
 samples = []
 while time.time()<start+duration:
-    time.sleep(max(0, min(start+duration, start+5+len(samples)*30)-time.time()))
+    time.sleep(max(0, min(start+duration, start+5+len(samples)*(10 if profile else 30))-time.time()))
     if any(p.poll() not in (None,0) for p in writers+[reader]):
         raise RuntimeError('Load client failed')
     sample = metrics()
@@ -78,6 +98,8 @@ while time.time()<start+duration:
     if len(samples)%10==1:
         print('SAMPLE',round(time.time()-start),json.dumps(sample),flush=True)
 
+end = cpu_snapshot() if profile else {}
+print('CPU_SECONDS',json.dumps({k: round((end[k]-v)/1e6,2) for k,v in initial.items()}))
 reads = result(reader)
 writes = [result(p) for p in writers]
 print('READS',json.dumps(reads))
@@ -96,5 +118,5 @@ final = sql('select count(*),count(distinct name),(select count(*) from jobs),(s
 print('FINAL',final)
 expected = sum(row['writes'] for row in writes)
 assert final == f'{expected}|{expected}|0|0'
-assert reads['peak']==190 and reads['failures']==0 and reads['seconds']>=duration-1
+assert (reads['pages']>0 if profile else reads['peak']==190) and reads['failures']==0 and reads['seconds']>=duration-1
 assert min(w['writes'] for w in writes)>0 and len(samples)>=4

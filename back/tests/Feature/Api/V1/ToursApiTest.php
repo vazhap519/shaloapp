@@ -90,6 +90,21 @@ class ToursApiTest extends TestCase
             ->assertJsonMissingPath('data.0.itinerary');
     }
 
+    public function test_footer_returns_only_four_active_links_in_catalog_order(): void
+    {
+        $this->createTour(['is_active' => false, 'sort_order' => 0]);
+        foreach ([5, 2, 3, 4, 1] as $order) {
+            $this->createTour(['sort_order' => $order, 'slug' => 'link-'.$order]);
+        }
+
+        $links = $this->getJson('/api/v1/tours?view=footer')->assertOk()->assertJsonCount(4, 'data');
+        $this->assertSame(['link-1', 'link-2', 'link-3', 'link-4'], array_column($links->json('data'), 'slug'));
+        $this->assertEqualsCanonicalizing(['slug', 'title', 'id'], array_keys($links->json('data.0')));
+        $this->getJson('/api/v1/tours')->assertJsonCount(5, 'data')->assertJsonStructure(['data' => [['price']]]);
+        Tour::where('slug', 'link-1')->firstOrFail()->update(['is_active' => false]);
+        $this->getJson('/api/v1/tours?view=footer')->assertJsonPath('data.0.slug', 'link-2');
+    }
+
     public function test_index_filters_tours_by_category(): void
     {
         $this->createTour(['title' => 'Горный Казбек', 'slug' => 'mountain-tour', 'category' => 'mountain']);

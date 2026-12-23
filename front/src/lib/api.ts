@@ -42,7 +42,6 @@ function singleHttpRequest<T>(endpoint: string): Promise<HttpRequestResult<T>> {
           method: "GET",
           headers: {
             Accept: "application/json",
-            Connection: "close",
           },
           timeout: 15000,
         },
@@ -175,6 +174,13 @@ export const getTours = cache(async (category?: string): Promise<TourListItem[]>
   );
 
   return payload?.data ?? [];
+});
+
+type FooterTour = Pick<TourListItem, "id" | "slug" | "title">;
+
+export const getFooterTours = cache(async (): Promise<FooterTour[]> => {
+  const payload = await serverFetchJson<ApiCollectionResponse<FooterTour>>("/tours?view=footer");
+  return payload?.data.slice(0, 4) ?? [];
 });
 
 export const getTourBySlug = cache(

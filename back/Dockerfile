@@ -39,4 +39,5 @@ RUN composer dump-autoload --optimize --no-dev \
     && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 9000
-CMD ["php-fpm"]
+# Build caches only after the container receives its runtime environment.
+CMD ["sh", "-ec", "php artisan config:cache && php artisan route:cache && php artisan filament:cache-components && exec php-fpm"]

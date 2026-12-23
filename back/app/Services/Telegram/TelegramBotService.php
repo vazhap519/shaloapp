@@ -1454,7 +1454,7 @@ final class TelegramBotService
 
     private function frontendUrl(): string
     {
-        return (string) env('FRONTEND_URL', 'http://localhost:3000');
+        return (string) config('services.frontend.url');
     }
 
     private function isPublicHttpsUrl(?string $url): bool

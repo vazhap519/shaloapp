@@ -64,6 +64,21 @@ jobs:
           docker compose run -d --no-deps --name qa_stack-writers-1 back sleep 600
           docker compose run -d --no-deps --name qa_stack-readers-1 front sleep 600
       - name: Measure 200 users at a fixed target rate
-        run: python3 deploy/qa/endurance/profile.py 180
+        run: python3 deploy/qa/endurance/run.py 180 --profile
+      - name: Verify deployed caches and footer response
+        run: |
+          docker compose exec -T back sh -ec 'test -s bootstrap/cache/config.php && ls bootstrap/cache/routes-*.php'
+          docker exec -i qa_stack-readers-1 node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const page = await fetch('http://nginx/privacy', {headers:{'Accept-Encoding':'gzip'}});
+          assert.equal(page.headers.get('content-encoding'),'gzip');
+          assert.ok((await page.text()).includes('<main'));
+          for (const path of ['tours','tours?view=footer']) {
+            const raw = await (await fetch('http://nginx/api/v1/'+path)).text();
+            const rows = JSON.parse(raw).data;
+            console.log('PAYLOAD',path,rows.length,Buffer.byteLength(raw));
+            assert.equal(rows.length,path==='tours'?2000:4);
+          }
+          JS
       - if: failure()
         run: docker compose logs --tail=10 worker back postgres

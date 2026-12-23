@@ -35,6 +35,11 @@ return [
         ],
     ],
 
+    'frontend' => [
+        'url' => env('FRONTEND_URL', 'http://localhost:3000'),
+        'revalidate_secret' => env('REVALIDATE_SECRET', 'geotours-revalidate'),
+    ],
+
     'telegram' => [
         'enabled' => env('TELEGRAM_BOT_ENABLED', false),
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),

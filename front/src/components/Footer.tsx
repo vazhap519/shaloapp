@@ -12,7 +12,7 @@ import type { SiteSettings, TourListItem } from "@/types/api";
 
 interface FooterProps {
   settings: SiteSettings;
-  tours: TourListItem[];
+  tours: Pick<TourListItem, "id" | "slug" | "title">[];
 }
 
 export function Footer({ settings, tours }: FooterProps) {

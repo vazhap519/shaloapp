@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\TourListResource;
 use App\Http\Resources\Api\V1\TourResource;
+use App\Models\Tour;
 use App\Services\ApiCache;
 use App\Services\TourService;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,17 @@ class TourController extends Controller
         $category = $request->query('category');
         $normalizedCategory = is_string($category) && $category !== '' && $category !== 'all' ? $category : 'all';
         $hostKey = md5($request->getSchemeAndHttpHost());
+
+        if ($request->query('view') === 'footer') {
+            return ApiCache::listResponse(
+                "tours:footer:{$normalizedCategory}:{$hostKey}",
+                fn (): array => [
+                    'data' => Tour::query()->active()->ordered()
+                        ->when($normalizedCategory !== 'all', fn ($q) => $q->where('category', $normalizedCategory))
+                        ->limit(4)->toBase()->get(['id', 'slug', 'title']),
+                ]
+            );
+        }
 
         return ApiCache::listResponse(
             "tours:list:{$normalizedCategory}:{$hostKey}",
