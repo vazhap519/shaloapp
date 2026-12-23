@@ -1,0 +1,47 @@
+name: VPS dry run
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main, master]
+    paths: ['deploy/vps/**', '.github/workflows/vps-check.yml']
+permissions:
+  contents: read
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell and public Caddy configuration without publishing
+        run: |
+          bash -n deploy/vps/first-start.sh
+          bash -n deploy/vps/docker-ubuntu.sh
+          docker run --rm --network none -e SITE_HOST=qa.invalid -v "$PWD/deploy/vps/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+      - name: Install on a disposable private network
+        run: bash deploy/vps/first-start.sh qa.invalid
+      - name: Check routes, assets and clean database
+        run: |
+          docker compose config --format json | jq -e '[.services[].ports[]?] | length == 0'
+          docker compose exec -T postgres psql -U shalo -d shalo -Atc 'select (select count(*) from users),(select count(*) from inquiries),(select count(*) from settings)' | grep -Fx '1|0|1'
+          docker compose exec -T front node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {setTimeout as sleep} from 'node:timers/promises';
+          async function verify(path) {
+            for(let attempt=0;attempt<20;attempt++){
+              const r=await fetch('http://edge'+path,{redirect:'manual'}).catch(()=>null);
+              if(r?.ok){console.log(path,r.status);return r.text();}
+              console.log('Retry',path,r?.status);
+              await sleep(1500);
+            }
+            throw Error(path);
+          }
+          assert.ok((await verify('/')).includes('<main'));
+          assert.ok(JSON.parse(await verify('/api/v1/settings')).data.site_name);
+          assert.deepEqual(JSON.parse(await verify('/api/v1/tours')).data,[]);
+          const admin=await verify('/admin/login');
+          const css=admin.match(/\/css\/filament\/[^"'? ]+\.css/);
+          assert.ok(css);
+          assert.ok((await verify(css[0])).length>100);
+          JS
+      - if: failure()
+        run: docker compose logs --tail=15 nginx back edge front

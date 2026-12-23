@@ -1,0 +1,7 @@
+{$SITE_HOST} {
+    reverse_proxy nginx:80
+}
+
+www.{$SITE_HOST} {
+    redir https://{$SITE_HOST}{uri} permanent
+}

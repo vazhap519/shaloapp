@@ -1,0 +1,26 @@
+services:
+  nginx:
+    depends_on:
+      - edge
+    ports: !reset []
+    environment:
+      SITE_HOST: ${SITE_HOST:?Set SITE_HOST}
+    volumes:
+      - ./deploy/vps/default.conf.template:/etc/nginx/templates/site.conf.template:ro
+      - ./deploy/vps/empty.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/vps/static:/srv/filament:ro
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_HOST: ${SITE_HOST:?Set SITE_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/vps/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certdata:/data
+      - certconfig:/config
+volumes:
+  certdata:
+  certconfig:

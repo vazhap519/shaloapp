@@ -1,0 +1,10 @@
+services:
+  edge:
+    ports: !reset []
+    environment:
+      SITE_HOST: qa.invalid
+    volumes:
+      - ./deploy/vps/Caddyfile.ci:/etc/caddy/Caddyfile:ro
+networks:
+  default:
+    internal: true
