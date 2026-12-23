@@ -83,6 +83,16 @@ class TelegramBotTest extends TestCase
         ]);
     }
 
+    public function test_webhook_rejects_requests_when_secret_is_not_configured(): void
+    {
+        config(['services.telegram.webhook_secret' => '']);
+        $this->createSetting('');
+
+        $this->postJson('/api/v1/telegram/webhook', ['update_id' => 1])->assertForbidden();
+        $this->postWebhook(['update_id' => 2], 'arbitrary')->assertForbidden();
+        Http::assertNothingSent();
+    }
+
     public function test_webhook_enforces_secret_token(): void
     {
         $this->createSetting('top-secret-123');
