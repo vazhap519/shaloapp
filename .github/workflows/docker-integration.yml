@@ -114,5 +114,12 @@ jobs:
             sleep 1
           done
           exit 1
+      - name: Benchmark large catalogs on isolated network
+        run: |
+          docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U shalo -d qa_stack < deploy/qa/catalog.sql
+          docker compose exec -T back php artisan cache:clear
+          docker compose exec -T redis redis-cli info stats | grep total_net_output_bytes
+          docker compose exec -T front node --input-type=module < deploy/qa/catalog.mjs
+          docker compose exec -T redis redis-cli info stats | grep total_net_output_bytes
       - if: failure()
         run: docker compose logs --tail=40 worker back nginx front mail
