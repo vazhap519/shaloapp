@@ -95,6 +95,28 @@ jobs:
           docker compose exec -T front node --input-type=module < deploy/qa/stack.mjs
           docker compose exec -T postgres psql -U shalo -d qa_stack -Atc 'SELECT (SELECT count(*) FROM inquiries),(SELECT count(*) FROM jobs),(SELECT count(*) FROM failed_jobs)' | grep -Fx '1|0|0'
           docker stats --no-stream
+      - name: Five cold starts with 200 concurrent readers and inquiry writes
+        run: |
+          docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U shalo -d qa_stack < deploy/qa/catalog.sql
+          sql() { docker compose exec -T postgres psql -U shalo -d qa_stack -Atc "$1"; }
+          for round in 1 2 3 4 5; do
+            docker compose exec -T back php -r 'require "vendor/autoload.php"; $app=require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); App\Services\ApiCache::flush();'
+            docker compose exec -T -e ROUND="$round" front node --input-type=module < deploy/qa/soak.mjs
+            sql "SELECT relname,seq_scan,idx_scan FROM pg_stat_user_tables WHERE relname IN ('tours','posts')"
+            sql "SELECT 'queue',count(*) FROM jobs"
+          done
+          for i in {0..30}; do
+            if [[ $(sql 'SELECT count(*) FROM jobs') == 0 ]]; then break; fi
+            sleep 1
+          done
+          echo "Drain poll seconds $i"
+          sql "SELECT count(*),count(DISTINCT name),(SELECT count(*) FROM jobs),(SELECT count(*) FROM failed_jobs) FROM inquiries WHERE name LIKE 'Soak %'" | grep -Fx '35|35|0|0'
+          docker compose exec -T front node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const inbox=await (await fetch('http://mail:8025/api/v1/messages?limit=100')).json();
+          assert.equal(inbox.messages.filter(m=>m.Subject.includes('Soak ')).length,35);
+          JS
+          docker stats --no-stream
       - name: Confirm SMTP outage is observable without losing the inquiry
         run: |
           docker compose stop mail
@@ -108,7 +130,7 @@ jobs:
           JS
           for i in {1..30}; do
             if docker compose logs worker | grep -F 'Inquiry email delivery failed'; then
-              docker compose exec -T postgres psql -U shalo -d qa_stack -Atc 'SELECT count(*) FROM inquiries' | grep -Fx 2
+              docker compose exec -T postgres psql -U shalo -d qa_stack -Atc 'SELECT count(*) FROM inquiries' | grep -Fx 37
               exit 0
             fi
             sleep 1
@@ -116,7 +138,6 @@ jobs:
           exit 1
       - name: Benchmark large catalogs on isolated network
         run: |
-          docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U shalo -d qa_stack < deploy/qa/catalog.sql
           docker compose exec -T back php artisan cache:clear
           docker compose exec -T redis redis-cli info stats | grep total_net_output_bytes
           docker compose exec -T front node --input-type=module < deploy/qa/catalog.mjs
