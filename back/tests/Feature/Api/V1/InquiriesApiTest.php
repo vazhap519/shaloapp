@@ -12,6 +12,21 @@ class InquiriesApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_valid_inquiry_queues_one_notification_in_database(): void
+    {
+        config(['queue.default' => 'database']);
+
+        $this->postJson('/api/v1/inquiries', [
+            'name' => 'Queue Test',
+            'contact_info' => '+7 999 123-45-67',
+        ])->assertCreated();
+
+        $this->assertDatabaseCount('jobs', 1);
+        $job = app('queue')->connection('database')->pop();
+        $this->assertNotNull($job);
+        $this->assertSame(\App\Jobs\SendInquiryNotificationsJob::class, $job->resolveName());
+    }
+
     public function test_store_creates_inquiry_and_returns_201(): void
     {
         $tour = Tour::query()->create([

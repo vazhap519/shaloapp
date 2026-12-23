@@ -17,6 +17,7 @@ RUN apk add --no-cache \
     && docker-php-ext-install -j$(nproc) \
         pdo_pgsql \
         pgsql \
+        pcntl \
         intl \
         zip \
         gd \

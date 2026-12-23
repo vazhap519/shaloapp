@@ -7,6 +7,24 @@ on:
     branches: [main, master]
 
 jobs:
+  compose:
+    runs-on: ubuntu-latest
+    env:
+      DB_PASSWORD: ci-only
+      REVALIDATE_SECRET: ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify worker configuration and service readiness
+        run: |
+          cp back/.env.example back/.env
+          docker compose -f docker-compose.prod.yml config --format json | jq -e '
+            .services as $s |
+            ($s.worker.command | index("queue:work") != null) and
+            ($s.worker.environment == $s.back.environment) and
+            ($s.worker.depends_on.redis.condition == "service_healthy")'
+          docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 90 redis postgres
+          docker compose -f docker-compose.prod.yml exec -T redis redis-cli ping | grep -x PONG
+
   backend:
     name: Backend PHPUnit (Laravel 13)
     runs-on: ubuntu-latest
