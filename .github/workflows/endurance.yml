@@ -1,0 +1,68 @@
+name: Isolated endurance
+on:
+  pull_request:
+    branches: [main, master]
+    paths:
+      - '.github/workflows/endurance.yml'
+      - 'deploy/qa/endurance/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      DB_PASSWORD: scratch
+      DB_DATABASE: qa_stack
+      REVALIDATE_SECRET: local-ci
+      NEXT_PUBLIC_SITE_URL: http://nginx
+      NEXT_PUBLIC_API_URL: http://nginx/api/v1
+      COMPOSE_PROJECT_NAME: qa_stack
+      COMPOSE_FILE: docker-compose.prod.yml:compose.qa.yml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure isolated runtime
+        run: |
+          cat > compose.qa.yml <<'EOF'
+          services:
+            nginx:
+              ports: !reset []
+            mail:
+              image: axllent/mailpit:v1.24
+          networks:
+            default:
+              internal: true
+          EOF
+          cat > back/.env <<EOF
+          APP_ENV=ci
+          APP_KEY=base64:$(openssl rand -base64 32)
+          APP_URL=http://nginx
+          DB_CONNECTION=pgsql
+          DB_DATABASE=qa_stack
+          DB_USERNAME=shalo
+          DB_PASSWORD=scratch
+          QUEUE_CONNECTION=database
+          CACHE_STORE=redis
+          SESSION_DRIVER=file
+          MAIL_MAILER=array
+          MAIL_HOST=mail
+          MAIL_PORT=1025
+          MAIL_FROM_ADDRESS=app@example.test
+          LOG_CHANNEL=stderr
+          EOF
+      - run: docker compose build back front worker
+      - name: Start services and migrate empty database
+        run: |
+          docker compose up -d --wait postgres redis mail
+          docker compose run --rm --no-deps back php artisan migrate --force
+          docker compose up -d --no-build --wait
+          docker compose ps
+      - name: Seed the throwaway database
+        run: |
+          docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U shalo -d qa_stack < deploy/qa/catalog.sql
+          docker compose exec -T back php artisan cache:clear
+      - name: Measure continuous mixed traffic
+        run: python3 deploy/qa/endurance/run.py 125
+      - if: failure()
+        run: docker compose logs --tail=10 worker back postgres
