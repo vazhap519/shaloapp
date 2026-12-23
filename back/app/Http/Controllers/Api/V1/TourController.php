@@ -9,6 +9,7 @@ use App\Services\ApiCache;
 use App\Services\TourService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class TourController extends Controller
 {
@@ -16,7 +17,7 @@ class TourController extends Controller
         private readonly TourService $tourService,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): JsonResponse|Response
     {
         $category = $request->query('category');
         $normalizedCategory = is_string($category) && $category !== '' && $category !== 'all' ? $category : 'all';

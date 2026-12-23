@@ -143,6 +143,22 @@ class ToursApiTest extends TestCase
         $this->getJson('/api/v1/tours')->assertExactJson(['data' => []]);
     }
 
+    public function test_large_list_negotiates_gzip_without_changing_json(): void
+    {
+        if (! function_exists('gzencode')) {
+            $this->markTestSkipped('zlib is unavailable');
+        }
+
+        $this->createTour(['short_description' => str_repeat('Tour ', 4000)]);
+        $compressed = $this->getJson('/api/v1/tours', ['Accept-Encoding' => 'br, gzip'])
+            ->assertOk()->assertHeader('Content-Encoding', 'gzip');
+        $this->assertStringContainsString('Accept-Encoding', $compressed->headers->get('Vary'));
+
+        $plain = $this->getJson('/api/v1/tours', ['Accept-Encoding' => 'gzip;q=0'])
+            ->assertOk()->assertHeaderMissing('Content-Encoding');
+        $this->assertSame($plain->getContent(), gzdecode($compressed->getContent()));
+    }
+
     public function test_updating_tour_invalidates_api_cache(): void
     {
         $tour = $this->createTour([
