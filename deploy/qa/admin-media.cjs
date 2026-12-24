@@ -32,7 +32,7 @@ const fs = require('node:fs');
     await page.locator('form button[type=submit]').first().click();
     await page.waitForURL(url=>!url.pathname.includes('login'));
     await page.goto('/admin/settings/1/edit');
-    await page.waitForFunction(()=>window.Livewire && window.FilePond || document.querySelector('.filepond--root'));
+    await page.waitForLoadState('networkidle');
     const tab = label=>page.getByText(label,{exact:true}).first().click();
     const field = key=>page.locator('input[id$=".'+key+'"]').first();
     await tab('Мессенджеры');
@@ -43,9 +43,14 @@ const fs = require('node:fs');
     assert.ok(buffer.length>2800000);
     for (const [label,name] of [['Фоновое фото Hero','hero-new.png'],['Логотип сайта','logo-new.png']]){
       const root = page.locator('.fi-fo-field').filter({hasText:label}).last();
-      const file = root.locator('input[type=file]').first();
+      await root.locator('.filepond--browser').waitFor({state:'attached'});
+      await page.waitForLoadState('networkidle');
+      const [chooser] = await Promise.all([
+        page.waitForEvent('filechooser'),
+        root.locator('.filepond--label-action').click()
+      ]);
       const response = page.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/upload-file'));
-      await file.setInputFiles({name,mimeType:'image/png',buffer});
+      await chooser.setFiles({name,mimeType:'image/png',buffer});
       assert.equal((await response).status(),200);
       await root.locator('[data-filepond-item-state="processing-complete"]').waitFor({state:'attached'});
       console.log('uploaded',name);
@@ -73,6 +78,7 @@ const fs = require('node:fs');
     console.log('ADMIN_MEDIA_OK: logo and hero persisted and decoded on home');
   } catch(error){
     console.log('page',new URL(page.url()).pathname);
+    console.log(await page.locator('.filepond--file-status, .fi-no-notification-body').allTextContents());
     console.log(await page.locator('.fi-fo-field-wrp-error-message,.fi-fo-field-error-message,.fi-no-notification-title').allTextContents());
     console.log(await page.locator('input[type=file]').evaluateAll(xs=>xs.map(x=>[x.id,x.closest(".fi-fo-field")?.innerText.slice(0,50)])));
     throw error;
