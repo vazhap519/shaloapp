@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main, master]
-    paths: ['deploy/vps/**', 'deploy/qa/admin-media.cjs', 'back/app/Filament/Resources/SettingResource*', 'back/app/Filament/Resources/SettingResource/**', '.github/workflows/vps-check.yml']
+    paths: ['deploy/vps/**', 'deploy/qa/admin-media.cjs', 'deploy/qa/mobile.cjs', 'back/app/Filament/Resources/SettingResource*', 'back/app/Filament/Resources/SettingResource/**', '.github/workflows/vps-check.yml']
 permissions:
   contents: read
 jobs:

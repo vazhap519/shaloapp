@@ -10,9 +10,14 @@ const script = require('node:fs').readFileSync('/test/node_modules/web-vitals/di
       const response = await page.goto('http://edge/');
       assert.equal(response.status(),200);
       assert.equal(await page.locator('a[href*="t.me/geotours_ge"]').count(),0);
-      const field = page.getByLabel('Поиск туров');
+      // The clean VPS has no tours. Seeded search is covered by tour-journey.cjs.
+      assert.equal(await page.getByLabel('Поиск туров').count(), 0);
+      await page.locator('#tours a[href="#request"]').tap({timeout:10000});
+      await page.waitForURL('**/#request', {timeout:10000});
+      const field = page.locator('#request #lead-wishes');
       await field.tap({timeout:10000});
       await field.fill('Тбилиси');
+      assert.equal(await field.inputValue(), 'Тбилиси');
       await page.waitForTimeout(1500);
       console.log(width, await page.evaluate(()=>window.metrics));
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
