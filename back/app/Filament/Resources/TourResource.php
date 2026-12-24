@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\WebpUpload;
 use App\Filament\Resources\TourResource\Pages;
 use App\Models\Tour;
 use BackedEnum;
@@ -263,14 +264,14 @@ class TourResource extends Resource
                     ->description('Все загруженные изображения автоматически конвертируются в облегченный формат .webp через Spatie Media Library.')
                     ->columns(2)
                     ->schema([
-                        SpatieMediaLibraryFileUpload::make('main_image')
+                        WebpUpload::make('main_image')
                             ->label('Главное фото (авто WebP)')
                             ->collection('main_image')
                             ->conversion('webp')
                             ->image()
                             ->imageEditor(),
 
-                        SpatieMediaLibraryFileUpload::make('gallery')
+                        WebpUpload::make('gallery')
                             ->label('Фотогалерея (авто WebP)')
                             ->collection('gallery')
                             ->conversion('webp')
@@ -284,7 +285,7 @@ class TourResource extends Resource
                             ->placeholder('Троицкая церковь Гергети на фоне горы Казбек — тур по Грузии')
                             ->columnSpanFull(),
 
-                        SpatieMediaLibraryFileUpload::make('route_map_image')
+                        WebpUpload::make('route_map_image')
                             ->label('Карта маршрута')
                             ->collection('route_map_image')
                             ->image(),
@@ -335,7 +336,7 @@ class TourResource extends Resource
                             ->placeholder('Ведущий гид по Кавказу, опыт 9 лет')
                             ->columnSpanFull(),
 
-                        SpatieMediaLibraryFileUpload::make('guide_photo')
+                        WebpUpload::make('guide_photo')
                             ->label('Фото гида (авто WebP)')
                             ->collection('guide_photo')
                             ->conversion('webp')

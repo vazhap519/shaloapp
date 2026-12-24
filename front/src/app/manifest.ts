@@ -17,7 +17,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: "#9d3909",
     lang: "ru",
     icons: favicon
-      ? [{ src: favicon, type: "image/png" }]
+      ? [{ src: favicon, type: favicon.endsWith(".webp") ? "image/webp" : "image/png" }]
       : [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

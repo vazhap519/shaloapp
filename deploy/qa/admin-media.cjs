@@ -91,12 +91,13 @@ const fs = require('node:fs');
       const manifest = await (await page.request.get('/manifest.webmanifest')).json();
       assert.equal(new URL(manifest.icons[0].src,baseURL).href,expected);
       assert.equal((await page.request.get(expected)).status(),200);
-      if(expected.endsWith('.png')){
+      if(expected.endsWith('.webp')){
         assert.equal(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'),expected);
-        assert.ok((await (await page.request.get(expected)).body()).equals(icon));
+        assert.equal((await (await page.request.get(expected)).body()).toString('ascii',8,12),'WEBP');
       }
     };
-    assert.ok(current.favicon?.endsWith('.png'));
+    assert.ok(current.favicon?.endsWith('.webp'));
+    assert.equal((await (await page.request.get(current.favicon)).body()).toString('ascii',8,12),'WEBP');
     await checkIcon(current.favicon);
     await page.setViewportSize({width:390,height:844});
     await checkIcon(current.favicon);

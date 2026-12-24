@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\WebpUpload;
 use App\Filament\Resources\VideoResource\Pages;
 use App\Models\Video;
 use BackedEnum;
@@ -80,7 +81,7 @@ class VideoResource extends Resource
                             ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/quicktime'])
                             ->maxSize(102400),
 
-                        SpatieMediaLibraryFileUpload::make('thumbnail')
+                        WebpUpload::make('thumbnail')
                             ->label('Обложка видео / Постер (авто WebP)')
                             ->collection('thumbnail')
                             ->conversion('webp')

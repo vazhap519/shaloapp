@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Keep pending uploads and Livewire metadata outside the public media volume.
+        config(['livewire.temporary_file_upload.disk' => 'local']);
+
         if ($this->app->runningInConsole() && config('services.telegram.enabled')) {
             $this->commands([
                 \App\Services\Telegram\Commands\TelegramPollCommand::class,

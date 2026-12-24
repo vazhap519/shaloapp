@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\WebpUpload;
 use App\Filament\Resources\SettingResource\Pages;
 use App\Models\Setting;
 use BackedEnum;
@@ -9,7 +10,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -64,22 +64,22 @@ class SettingResource extends Resource
                                 TextInput::make('site_tagline')
                                     ->label('Подзаголовок бренда')
                                     ->required(),
-                                SpatieMediaLibraryFileUpload::make('site_logo')
+                                WebpUpload::make('site_logo')
                                     ->label('Логотип сайта (авто WebP)')
                                     ->collection('site_logo')
                                     ->conversion('webp')
                                     ->image(),
-                                SpatieMediaLibraryFileUpload::make('favicon')
+                                WebpUpload::make('favicon')
                                     ->label('Favicon')
                                     ->collection('favicon')
                                     ->image()
-                                    ->acceptedFileTypes(['image/png'])
+                                    ->acceptedFileTypes(['image/png', 'image/webp'])
                                     ->maxSize(1024)
                                     ->rules(['dimensions:ratio=1/1,min_width=32,max_width=1024'])
                                     ->validationMessages([
-                                        'dimensions' => 'Выберите квадратный PNG от 32 до 1024 пикселей.',
+                                        'dimensions' => 'Выберите квадратный PNG или WebP от 32 до 1024 пикселей.',
                                     ])
-                                    ->helperText('Иконка сайта. Квадратный PNG до 1 МБ, рекомендуем 512 × 512. Удалите, чтобы вернуть стандартную иконку.'),
+                                    ->helperText('Иконка сайта. Квадратный PNG или WebP до 1 МБ, рекомендуем 512 × 512. Удалите, чтобы вернуть стандартную иконку.'),
                                 Textarea::make('footer_description')
                                     ->label('Описание бренда в подвале (Footer)')
                                     ->rows(3),
@@ -95,7 +95,7 @@ class SettingResource extends Resource
                                     ->rows(3)
                                     ->required()
                                     ->columnSpanFull(),
-                                SpatieMediaLibraryFileUpload::make('hero_image')
+                                WebpUpload::make('hero_image')
                                     ->label('Фоновое фото Hero (авто WebP)')
                                     ->collection('hero_image')
                                     ->conversion('webp')
@@ -156,7 +156,7 @@ class SettingResource extends Resource
                                     ->rows(2),
                                 TextInput::make('about_quote_author')
                                     ->label('Автор цитаты'),
-                                SpatieMediaLibraryFileUpload::make('about_images')
+                                WebpUpload::make('about_images')
                                     ->label('Фотографии для коллажа «О нас» (авто WebP)')
                                     ->collection('about_images')
                                     ->conversion('webp')
@@ -195,6 +195,7 @@ class SettingResource extends Resource
                                             ->image()
                                             ->disk('public')
                                             ->directory('settings/team')
+                                            ->saveUploadedFileUsing(WebpUpload::storePublic(...))
                                             ->columnSpanFull(),
                                     ])
                                     ->collapsible(),
@@ -250,6 +251,7 @@ class SettingResource extends Resource
                                             ->image()
                                             ->disk('public')
                                             ->directory('settings/contacts')
+                                            ->saveUploadedFileUsing(WebpUpload::storePublic(...))
                                             ->helperText('Фото необязательно. Без него карточка не показывается на сайте.'),
                                     ])
                                     ->collapsible(),
