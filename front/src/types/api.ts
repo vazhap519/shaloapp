@@ -29,6 +29,9 @@ export interface TourListItem {
   short_description: string;
   duration_days: string;
   price: number;
+  vehicle_type?: string | null;
+  day_count?: number | null;
+  daily_price?: number | null;
   price_type?: "person" | "group" | "vehicle";
   currency: string;
   main_image: string | null;

@@ -19,6 +19,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
@@ -45,6 +46,19 @@ class TourResource extends Resource
     protected static ?string $pluralModelLabel = 'Туры';
 
     protected static ?int $navigationSort = 1;
+
+    private static function updateTotal(Get $get, Set $set): void
+    {
+        if (blank($get('daily_price'))) {
+            $set('day_count', null);
+
+            return;
+        }
+        $days = (int) ($get('day_count') ?? 1);
+        $set('day_count', $days);
+        $set('duration_days', Tour::durationLabel($days));
+        $set('price', round((float) $get('daily_price') * $days, 2));
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -97,7 +111,29 @@ class TourResource extends Resource
                             ->maxLength(80)
                             ->placeholder('Каждый день, Все включено, Отели 4★'),
 
+                        Select::make('vehicle_type')
+                            ->label('Тип автомобиля')
+                            ->options(array_combine(Tour::VEHICLES, Tour::VEHICLES))
+                            ->placeholder('Не указан')
+                            ->in(Tour::VEHICLES),
+
+                        TextInput::make('daily_price')
+                            ->label('Цена за 1 день')
+                            ->helperText('Для фиксированной цены за весь тур оставьте поле пустым.')
+                            ->numeric()->minValue(0)->maxValue(99999999.99)
+                            ->rules(['decimal:0,2'])
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(self::updateTotal(...)),
+
+                        TextInput::make('day_count')
+                            ->label('Количество дней')
+                            ->visible(fn (Get $get): bool => filled($get('daily_price')))
+                            ->integer()->required()->minValue(1)->maxValue(365)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(self::updateTotal(...)),
+
                         TextInput::make('duration_days')
+                            ->readOnly(fn (Get $get): bool => filled($get('daily_price')))
                             ->label('Длительность')
                             ->required()
                             ->maxLength(120)
@@ -122,7 +158,9 @@ class TourResource extends Resource
                             ->helperText('За группу или автомобиль сумма не умножается на число гостей.'),
 
                         TextInput::make('price')
-                            ->label('Стоимость')
+                            ->label('Стоимость за весь тур')
+                            ->readOnly(fn (Get $get): bool => filled($get('daily_price')))
+                            ->maxValue(99999999.99)
                             ->numeric()
                             ->required()
                             ->minValue(0),

@@ -127,6 +127,15 @@ export function BookingForm({
         </span>
       </div>
 
+      {(tour.vehicle_type || tour.daily_price != null) && (
+        <div className="text-sm text-on-surface-variant">
+          {tour.vehicle_type && <p>Транспорт — {tour.vehicle_type}</p>}
+          {tour.daily_price != null && tour.day_count && (
+            <p>{tour.currency}{tour.daily_price} в день × {tour.day_count} = {tour.currency}{unitPrice}</p>
+          )}
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <input
           type="text"

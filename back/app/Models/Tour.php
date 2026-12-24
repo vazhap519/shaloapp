@@ -17,6 +17,22 @@ class Tour extends Model implements HasMedia
     use HasFactory;
     use InteractsWithMedia;
 
+    public const VEHICLES = [
+        'Седан', 'Универсал', 'Кроссовер', 'Внедорожник 4×4',
+        'Минивэн', 'Микроавтобус', 'Автобус',
+    ];
+
+    public static function durationLabel(int $days): string
+    {
+        $suffix = ($days % 100 >= 11 && $days % 100 <= 14) ? 'дней' : match ($days % 10) {
+            1 => 'день',
+            2, 3, 4 => 'дня',
+            default => 'дней',
+        };
+
+        return "$days $suffix";
+    }
+
     public const PRICE_TYPES = [
         'person' => 'За человека',
         'group' => 'За группу',
@@ -65,6 +81,9 @@ class Tour extends Model implements HasMedia
         'duration_days',
         'price',
         'price_type',
+        'vehicle_type',
+        'day_count',
+        'daily_price',
         'currency',
         'price_secondary',
         'main_image',
@@ -131,6 +150,18 @@ class Tour extends Model implements HasMedia
     protected static function booted(): void
     {
         static::saving(function (Tour $tour): void {
+            if ($tour->daily_price !== null) {
+                $days = (int) $tour->day_count;
+                $total = round((float) $tour->daily_price * $days, 2);
+                if ($days < 1 || $days > 365 || $total < 0 || $total > 99999999.99) {
+                    throw new \InvalidArgumentException('Invalid daily tour price or duration.');
+                }
+                $tour->duration_days = self::durationLabel($days);
+                $tour->price = $total;
+            } else {
+                $tour->day_count = null;
+            }
+
             if (blank($tour->slug) && filled($tour->title)) {
                 $baseSlug = Str::slug($tour->title);
                 $slug = $baseSlug !== '' ? $baseSlug : 'tour-' . Str::random(6);
