@@ -1,4 +1,4 @@
-import { formatPrice } from "@/lib/price";
+import { formatPrice, priceUnit } from "@/lib/price";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -199,6 +199,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
       offers: {
         "@type": "Offer",
         price: String(tour.price),
+        name: "Стоимость " + priceUnit(tour.price_type),
         priceCurrency: isoCurrency,
         url: tourCanonicalUrl,
       },
@@ -216,6 +217,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
       offers: {
         "@type": "Offer",
         price: String(tour.price),
+        name: "Стоимость " + priceUnit(tour.price_type),
         priceCurrency: isoCurrency,
         url: tourCanonicalUrl,
       },
@@ -367,14 +369,13 @@ export default async function TourDetailPage({ params }: TourPageProps) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-surface-container-lowest p-4 rounded-2xl shadow-card w-full lg:w-auto lg:shrink-0">
             <div className="flex flex-col">
               <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-on-surface-variant">
-                Стоимость за человека
+                Стоимость {priceUnit(tour.price_type)}
               </span>
               <div className="flex items-baseline gap-1.5">
                 <span className="font-display text-2xl sm:text-3xl font-bold text-primary">
                   {tour.currency}
                   {unitPrice}
                 </span>
-                <span className="text-xs text-on-surface-variant">/ чел</span>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">

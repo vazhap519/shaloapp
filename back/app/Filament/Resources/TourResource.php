@@ -113,6 +113,14 @@ class TourResource extends Resource
                             ->maxLength(120)
                             ->placeholder('Легкий (подходит для семей и детей)'),
 
+                        Select::make('price_type')
+                            ->label('Тип цены')
+                            ->options(Tour::PRICE_TYPES)
+                            ->default('person')
+                            ->required()
+                            ->in(array_keys(Tour::PRICE_TYPES))
+                            ->helperText('За группу или автомобиль сумма не умножается на число гостей.'),
+
                         TextInput::make('price')
                             ->label('Стоимость')
                             ->numeric()
@@ -380,7 +388,7 @@ class TourResource extends Resource
 
                 TextColumn::make('price')
                     ->label('Цена')
-                    ->formatStateUsing(fn (Tour $record): string => ($record->currency ?: '₾') . number_format((float) $record->price, 0, '.', ' '))
+                    ->formatStateUsing(fn (Tour $record): string => ($record->currency ?: '₾') . number_format((float) $record->price, 2, ',', ' ').' '.$record->priceUnit())
                     ->sortable(),
 
                 ToggleColumn::make('is_active')

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { formatPrice } from "@/lib/price";
+import { formatPrice, priceUnit } from "@/lib/price";
 import { useRef, useState, type FormEvent } from "react";
 import {
   ArrowRightIcon,
@@ -176,7 +176,7 @@ export function ContactForm({ tours }: ContactFormProps) {
             {tours.map((tour) => (
               <option key={tour.id} value={String(tour.id)}>
                 {tour.title} ({tour.duration_days}, от {tour.currency}
-                {formatPrice(tour.price)})
+                {formatPrice(tour.price)} {priceUnit(tour.price_type)})
               </option>
             ))}
           </select>

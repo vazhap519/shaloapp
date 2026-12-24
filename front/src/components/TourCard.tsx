@@ -1,4 +1,4 @@
-import { formatPrice } from "@/lib/price";
+import { formatPrice, priceUnit } from "@/lib/price";
 import Link from "next/link";
 import {
   ArrowRightIcon,
@@ -113,7 +113,7 @@ export function TourCard({ tour }: TourCardProps) {
                 от {tour.currency}
                 {formattedPrice}
               </span>
-              <span className="text-xs text-on-surface-variant">/ чел</span>
+              <span className="text-xs text-on-surface-variant">{priceUnit(tour.price_type)}</span>
             </div>
           </div>
 

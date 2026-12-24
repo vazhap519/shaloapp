@@ -45,6 +45,7 @@ class TourListResource extends JsonResource
             'short_description' => $this->short_description,
             'duration_days' => $this->duration_days,
             'price' => (float) $this->price,
+            'price_type' => $this->price_type ?? 'person',
             'currency' => $this->currency ?: '₾',
             'main_image' => $mainImageUrl,
             'thumb_image' => $thumbImageUrl ?? $mainImageUrl,

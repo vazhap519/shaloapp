@@ -93,6 +93,7 @@ class TourResource extends JsonResource
             'full_description' => $this->full_description,
             'duration_days' => $this->duration_days,
             'price' => (float) $this->price,
+            'price_type' => $this->price_type ?? 'person',
             'currency' => $this->currency ?: '₾',
             'price_secondary' => $this->price_secondary,
             'main_image' => $mainImageUrl,

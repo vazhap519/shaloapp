@@ -162,6 +162,16 @@ const baseURL = "http://127.0.0.1:3101";
         assert.equal(posts[0].guests_count, 3);
         assert.equal(posts[0].preferred_date, "2030-01-01");
         assert.ok(posts[0].request_id);
+        for (const [slug, unit, total] of [
+          ["test1", "за группу", "105,5"],
+          ["test2", "за автомобиль", "125,5"],
+        ]) {
+          await visit("/tours/" + slug);
+          await card.getByText("Стоимость " + unit, { exact: true }).waitFor();
+          await page.getByLabel("Увеличить количество участников").click();
+          await card.getByText(total, { exact: true }).waitFor();
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        }
         await visit("/contacts");
         await page.fill("#contact-name", "QA");
         await page.fill("#contact-info", "@qa_test");

@@ -327,7 +327,7 @@ final class TelegramBotService
                 $this->client->answerCallbackQuery($callbackId);
             }
             $inquiryId = (int) substr($data, strlen('adm:inq:'));
-            $inquiry = Inquiry::query()->with('tour:id,title,price,currency')->find($inquiryId);
+            $inquiry = Inquiry::query()->with('tour:id,title,price,currency,price_type')->find($inquiryId);
             if ($inquiry === null) {
                 $this->sendOrEditMessage($chatId, $messageId, $isPhotoMessage, "Заявка #{$inquiryId} не найдена.");
                 return;
@@ -350,7 +350,7 @@ final class TelegramBotService
         if (preg_match('/^adm:st:(\d+):(in_progress|confirmed|closed)$/', $data, $matches) === 1) {
             $inquiryId = (int) $matches[1];
             $newStatus = $matches[2];
-            $inquiry = Inquiry::query()->with('tour:id,title,price,currency')->find($inquiryId);
+            $inquiry = Inquiry::query()->with('tour:id,title,price,currency,price_type')->find($inquiryId);
 
             if ($inquiry === null) {
                 if ($callbackId !== '') {
@@ -506,16 +506,16 @@ final class TelegramBotService
 
         foreach ($tours as $index => $tour) {
             $num = $index + 1;
-            $price = (int) round((float) $tour->price);
+            $price = (float) $tour->price;
             $currency = (string) ($tour->currency ?: '₾');
             $escapedCurrency = $this->escape($currency);
             $ratingText = (float) $tour->rating > 0 ? ' · ⭐ ' . number_format((float) $tour->rating, 2, '.', '') : '';
             $duration = $this->escape((string) $tour->duration_days);
 
             $previewLines[] = "<b>{$num}.</b> " . $this->escape((string) $tour->title)
-                . "\n    ⏱ {$duration} · 💰 <b>{$escapedCurrency}{$price}</b>{$ratingText}";
+                . "\n    ⏱ {$duration} · 💰 <b>{$escapedCurrency}{$price}</b> {$tour->priceUnit()}{$ratingText}";
 
-            $btnLabel = "{$num}. " . $this->truncateText((string) $tour->title, 34) . " · {$currency}{$price}";
+            $btnLabel = "{$num}. " . $this->truncateText((string) $tour->title, 34) . " · {$currency}{$price} {$tour->priceUnit()}";
             $keyboard[] = [['text' => $btnLabel, 'callback_data' => "tour:show:{$tour->id}"]];
         }
 
@@ -560,7 +560,7 @@ final class TelegramBotService
             return;
         }
 
-        $price = (int) round((float) $tour->price);
+        $price = (float) $tour->price;
         $rawCurrency = (string) ($tour->currency ?: '₾');
         $currency = $this->escape($rawCurrency);
 
@@ -577,7 +577,7 @@ final class TelegramBotService
         $lines[] = '🏔 <b>' . $this->escape((string) $tour->title) . '</b>';
 
         $specs = [
-            "💰 <b>Цена:</b> {$currency}{$price} / чел",
+            "💰 <b>Цена:</b> {$currency}{$price} {$tour->priceUnit()}",
             '⏱ <b>Длительность:</b> ' . $this->escape((string) $tour->duration_days),
         ];
 
@@ -621,7 +621,7 @@ final class TelegramBotService
         $galleryCount = $galleryMediaCount > 0 ? $galleryMediaCount : $galleryArrayCount;
 
         $keyboard = [
-            [['text' => "✅ Забронировать · {$rawCurrency}{$price}", 'callback_data' => "book:tour:{$tour->id}"]],
+            [['text' => "✅ Забронировать · {$rawCurrency}{$price} {$tour->priceUnit()}", 'callback_data' => "book:tour:{$tour->id}"]],
         ];
 
         $secondRow = [['text' => '📋 Программа и условия', 'callback_data' => "tour:itinerary:{$tour->id}"]];
@@ -719,11 +719,11 @@ final class TelegramBotService
 
         $text = $this->truncateTelegramCaption(implode("\n", $lines), 3900);
         $rawCurrency = (string) ($tour->currency ?: '₾');
-        $price = (int) round((float) $tour->price);
+        $price = (float) $tour->price;
 
         $this->sendOrEditMessage($chatId, $messageId, $isPhotoMessage, $text, [
             'inline_keyboard' => [
-                [['text' => "✅ Забронировать · {$rawCurrency}{$price}", 'callback_data' => "book:tour:{$tour->id}"]],
+                [['text' => "✅ Забронировать · {$rawCurrency}{$price} {$tour->priceUnit()}", 'callback_data' => "book:tour:{$tour->id}"]],
                 [
                     ['text' => '⬅️ Назад к туру', 'callback_data' => "tour:show:{$tour->id}"],
                     ['text' => '🏠 Меню', 'callback_data' => 'menu:main'],
@@ -1248,7 +1248,7 @@ final class TelegramBotService
         ];
 
         if ($tour !== null && (float) $tour->price > 0) {
-            $total = (int) round(((float) $tour->price) * $guests);
+            $total = $tour->estimatedTotal((int) $guests);
             $currency = $this->escape((string) ($tour->currency ?: '₾'));
             $receiptLines[] = "💰 <b>Ориентировочно итого:</b> ~{$currency}{$total}";
         }

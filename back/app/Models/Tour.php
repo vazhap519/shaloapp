@@ -17,6 +17,28 @@ class Tour extends Model implements HasMedia
     use HasFactory;
     use InteractsWithMedia;
 
+    public const PRICE_TYPES = [
+        'person' => 'За человека',
+        'group' => 'За группу',
+        'vehicle' => 'За автомобиль',
+    ];
+
+    public function priceUnit(): string
+    {
+        return match ($this->price_type) {
+            'group' => 'за группу',
+            'vehicle' => 'за автомобиль',
+            default => '/ чел',
+        };
+    }
+
+    public function estimatedTotal(int $guests): float
+    {
+        $units = in_array($this->price_type, ['group', 'vehicle'], true) ? 1 : $guests;
+
+        return round((float) $this->price * $units, 2);
+    }
+
     protected $fillable = [
         'title',
         'slug',
@@ -42,6 +64,7 @@ class Tour extends Model implements HasMedia
         'full_description',
         'duration_days',
         'price',
+        'price_type',
         'currency',
         'price_secondary',
         'main_image',

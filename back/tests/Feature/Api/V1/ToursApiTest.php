@@ -117,6 +117,36 @@ class ToursApiTest extends TestCase
             ->assertJsonPath('data.0.slug', $wine->slug);
     }
 
+    public function test_admin_can_change_tour_price_type(): void
+    {
+        $this->actingAs(\App\Models\User::factory()->create());
+        $tour = $this->createTour();
+        $editor = \Livewire\Livewire::test(\App\Filament\Resources\TourResource\Pages\EditTour::class, [
+            'record' => $tour->getRouteKey(),
+        ])->assertSet('data.price_type', 'person');
+
+        foreach (['group', 'vehicle', 'person'] as $type) {
+            $editor->set('data.price_type', $type)->call('save')->assertHasNoErrors();
+            $this->assertSame($type, $tour->refresh()->price_type);
+        }
+    }
+
+    public function test_price_types_control_totals_and_are_exposed_on_both_endpoints(): void
+    {
+        foreach (['person', 'group', 'vehicle'] as $type) {
+            $data = ['price' => 85.50];
+            if ($type !== 'person') {
+                $data['price_type'] = $type;
+            }
+            $tour = $this->createTour($data)->refresh();
+            $this->assertSame($type, $tour->price_type);
+            $this->assertSame($type === 'person' ? 256.50 : 85.50, $tour->estimatedTotal(3));
+            $this->getJson('/api/v1/tours/'.$tour->slug)->assertJsonPath('data.price_type', $type);
+        }
+        $this->getJson('/api/v1/tours')->assertJsonCount(3, 'data')
+            ->assertJsonStructure(['data' => [['price_type']]]);
+    }
+
     public function test_show_returns_full_tour_payload_with_seo_and_route(): void
     {
         $tour = $this->createTour(['slug' => 'kakheti-wine-day']);

@@ -100,7 +100,7 @@ final class TelegramNotifier
 
     public function formatInquiryMessage(Inquiry $inquiry): string
     {
-        $inquiry->loadMissing('tour:id,title,price,currency');
+        $inquiry->loadMissing('tour:id,title,price,currency,price_type');
 
         $statusLabel = Inquiry::STATUS_LABELS[$inquiry->status] ?? $inquiry->status;
         $statusEmoji = match ($inquiry->status) {
@@ -126,7 +126,7 @@ final class TelegramNotifier
         if ($inquiry->guests_count !== null) {
             $cardLines[] = '👥 <b>Гостей:</b> ' . $inquiry->guests_count;
             if ($inquiry->tour !== null && $inquiry->tour->price > 0) {
-                $total = (int) round(((float) $inquiry->tour->price) * $inquiry->guests_count);
+                $total = $inquiry->tour->estimatedTotal((int) $inquiry->guests_count);
                 $currency = $this->escape((string) ($inquiry->tour->currency ?: '₾'));
                 $cardLines[] = "💰 <b>Оценка суммы:</b> ~{$currency}{$total}";
             }

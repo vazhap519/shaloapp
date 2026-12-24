@@ -5,6 +5,7 @@ const tours = ["Казбеги и Гергети", "Винная Кахетия"
     title,
     category: ["mountain", "wine", "oneday"][i],
     region: ["Казбеги", "Кахетия", "Тбилиси"][i],
+    price_type: ["person", "group", "vehicle"][i],
     price: 85.5 + 20 * i,
     currency: "₾",
     duration_days: i ? "1 день" : "3 дня",

@@ -1,6 +1,6 @@
 "use client";
 
-import { formatPrice } from "@/lib/price";
+import { formatPrice, priceUnit, bookingTotal } from "@/lib/price";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import {
@@ -42,7 +42,7 @@ export function BookingForm({
   } | null>(null);
 
   const unitPrice = formatPrice(tour.price);
-  const totalPrice = formatPrice(tour.price, guestsCount);
+  const totalPrice = bookingTotal(tour.price, tour.price_type, guestsCount);
   const whatsappHref = buildWhatsAppUrl(messengers, tour.title);
   const telegramHref = buildTelegramUrl(messengers, tour.title, tour.id);
 
@@ -113,14 +113,13 @@ export function BookingForm({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col">
           <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-on-surface-variant">
-            Цена за участника
+            Стоимость {priceUnit(tour.price_type)}
           </span>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="font-display text-4xl font-bold text-primary">
               {tour.currency}
               {unitPrice}
             </span>
-            <span className="text-sm text-on-surface-variant">/ чел</span>
           </div>
         </div>
         <span className="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold uppercase tracking-[0.05em]">
@@ -195,7 +194,7 @@ export function BookingForm({
 
         <div className="p-3.5 rounded-xl bg-surface-container flex flex-wrap items-center justify-between">
           <span className="text-xs font-medium text-on-surface-variant">
-            Ориентировочно итого:
+            {tour.price_type === "vehicle" ? "Итого за 1 автомобиль:" : tour.price_type === "group" ? "Итого за 1 группу:" : "Ориентировочно итого:"}
           </span>
           <span className="font-display text-lg font-bold text-primary">
             {tour.currency}
