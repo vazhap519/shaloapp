@@ -136,14 +136,15 @@ export default async function TourDetailPage({ params }: TourPageProps) {
     .slice(0, 3);
 
   const unitPrice = formatPrice(tour.price);
-  const tourCanonicalUrl = tour.canonical_url || `${SITE_URL}/tours/${tour.slug}`;
+  const tourCanonicalUrl =
+    tour.canonical_url || `${SITE_URL}/tours/${tour.slug}`;
   const isoCurrency = currencyToIsoCode(tour.currency);
   const allImages = Array.from(
     new Set(
       [tour.main_image, ...tour.gallery].filter((img): img is string =>
-        Boolean(img)
-      )
-    )
+        Boolean(img),
+      ),
+    ),
   );
   const keyStops = (tour.route_summary ?? "")
     .split("•")
@@ -310,10 +311,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
             Главная
           </Link>
           <span className="text-outline-variant">/</span>
-          <Link
-            href="/#tours"
-            className="hover:text-primary transition-colors"
-          >
+          <Link href="/#tours" className="hover:text-primary transition-colors">
             Все туры
           </Link>
           <span className="text-outline-variant">/</span>
@@ -343,15 +341,15 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                   {tour.region}
                 </span>
               )}
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-on-surface text-xs font-semibold">
-                <StarIcon className="w-3.5 h-3.5 text-amber-500" />
-                <span>{tour.rating.toFixed(2)}</span>
-                {tour.reviews_count > 0 && (
+              {tour.reviews_count > 0 && (
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-on-surface text-xs font-semibold">
+                  <StarIcon className="w-3.5 h-3.5 text-amber-500" />
+                  <span>{tour.rating.toFixed(2)}</span>
                   <span className="text-on-surface-variant font-normal">
                     ({tour.reviews_count} отзывов)
                   </span>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-on-surface tracking-[-0.02em] leading-tight max-w-4xl">
@@ -416,7 +414,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                 Формат группы
               </span>
               <span className="text-sm font-semibold text-on-surface">
-                {tour.group_size || "Мини-группа до 8 чел."}
+                {tour.group_size || "Уточните у гида"}
               </span>
             </div>
           </div>
@@ -464,14 +462,29 @@ export default async function TourDetailPage({ params }: TourPageProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* LEFT COLUMN (8 COLS) */}
           <div className="lg:col-span-8 flex flex-col gap-12">
-            {(tour.route_map_image || tour.map_embed_url?.startsWith("https://")) && (
+            {(tour.route_map_image ||
+              tour.map_embed_url?.startsWith("https://")) && (
               <section className="grid gap-3">
                 <h2 className="text-xl font-bold">Карта маршрута</h2>
                 {tour.route_map_image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={tour.route_map_image} alt={`Маршрут — ${tour.title}`} loading="lazy" className="w-full rounded-xl" />
+                  <img
+                    src={tour.route_map_image}
+                    alt={`Маршрут — ${tour.title}`}
+                    loading="lazy"
+                    className="w-full rounded-xl"
+                  />
                 )}
-                {tour.map_embed_url?.startsWith("https://") && <a className="underline" href={tour.map_embed_url} rel="noopener noreferrer" target="_blank">Открыть карту</a>}
+                {tour.map_embed_url?.startsWith("https://") && (
+                  <a
+                    className="underline"
+                    href={tour.map_embed_url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    Открыть карту
+                  </a>
+                )}
               </section>
             )}
             {/* SEO Highlights Box */}
@@ -567,7 +580,13 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                   </h2>
                 </div>
 
-                <div className={tour.included.length && tour.excluded.length ? "grid md:grid-cols-2 gap-6" : "grid gap-6"}>
+                <div
+                  className={
+                    tour.included.length && tour.excluded.length
+                      ? "grid md:grid-cols-2 gap-6"
+                      : "grid gap-6"
+                  }
+                >
                   {tour.included.length > 0 && (
                     <div className="bg-surface-container-lowest p-6 rounded-2xl shadow-card flex flex-col gap-4">
                       <div className="flex items-center gap-2.5 text-secondary font-display text-lg font-semibold">

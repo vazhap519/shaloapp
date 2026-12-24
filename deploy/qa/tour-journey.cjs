@@ -61,13 +61,45 @@ const baseURL = "http://127.0.0.1:3101";
       try {
         await visit("/");
         await shot("home");
-        if (width < 768) {
+        if (width < 1024) {
           const menu = page.getByLabel("Открыть меню");
           await menu.click();
           await page.getByLabel("Мобильное меню").waitFor();
           await page.keyboard.press("Escape");
           await menu.waitFor();
         }
+        const filters = page.getByRole("group", {
+          name: "Фильтр туров по категориям",
+        });
+        await filters.getByText("Однодневные").click();
+        await filters.getByText("Винные").click();
+        await page.getByText("Найдено: 1").waitFor();
+        assert.match(
+          await page.locator("#tours article").innerText(),
+          /Кахетия/,
+        );
+        await filters.getByText("Винные").click();
+        await page.getByText("Найдено: 2").waitFor();
+        await filters.getByText("Все туры").click();
+        const sort = page.getByLabel("Сортировка по цене");
+        await sort.selectOption("desc");
+        assert.match(
+          await page.locator("#tours article").first().innerText(),
+          /Тбилиси/,
+        );
+        await sort.selectOption("asc");
+        assert.match(
+          await page.locator("#tours article").first().innerText(),
+          /Казбеги/,
+        );
+        await page.locator("main form select").first().selectOption("Казбеги");
+        await page.getByText("Найдено: 1").waitFor();
+        assert.equal(
+          await page.getByLabel("Регион", { exact: true }).inputValue(),
+          "Казбеги",
+        );
+        await page.getByText("Сбросить", { exact: true }).click();
+        assert.equal(await sort.inputValue(), "default");
         const search = page.getByLabel("Поиск туров");
         await search.fill("несуществующий");
         await page
@@ -79,8 +111,15 @@ const baseURL = "http://127.0.0.1:3101";
         await search.fill("КАЗБЕГИ");
         await page.locator("#tours article").first().scrollIntoViewIfNeeded();
         await shot("list");
-        await page.locator("#tours article a").last().click();
-        await page.waitForURL("**/tours/test0", { timeout: 60000 });
+        const direct = width < 768;
+        await page
+          .locator("#tours article")
+          .getByText(direct ? "Забронировать" : "Подробнее", { exact: true })
+          .click();
+        await page.waitForURL(
+          direct ? "**/tours/test0#booking-card" : "**/tours/test0",
+          { timeout: 60000 },
+        );
         await page.locator("#booking-card").waitFor({ timeout: 30000 });
         await shot("detail");
         assert.equal(

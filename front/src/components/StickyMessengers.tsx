@@ -82,11 +82,11 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
       </aside>
 
       {/* Mobile Stitch Bottom Dock: Messenger Bar + 4-Tab Bar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/20 shadow-[0_-8px_24px_rgba(30,35,42,0.08)]">
+      <div className="md:hidden fixed bottom-0 pb-[env(safe-area-inset-bottom)] left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/20 shadow-[0_-8px_24px_rgba(30,35,42,0.08)]">
         {/* Messenger Strip */}
-        <div className="px-3 py-2 flex items-center justify-between gap-2 bg-surface-container-low/90 border-b border-outline-variant/15">
+        <div className="px-3 py-1 flex items-center justify-between gap-2 bg-surface-container-low/90 border-b border-outline-variant/15">
           {activeTourTitle ? (
-            <a href="#booking-card" className="rounded-full bg-primary text-on-primary px-3 py-2 font-semibold text-xs">
+            <a href="#booking-card" className="rounded-full bg-primary text-on-primary px-3 py-3 font-semibold text-xs">
               Забронировать
             </a>
           ) : (
@@ -100,7 +100,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackMessengerClick("whatsapp", activeTourTitle ?? "sticky_mobile")}
-              className="px-3 py-1.5 rounded-full bg-[#25D366] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+              className="px-3 py-1.5 min-h-10 rounded-full bg-[#25D366] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
             >
               <WhatsAppIcon className="w-3.5 h-3.5" />
               <span className={activeTourTitle ? "max-[390px]:sr-only" : ""}>WhatsApp</span>
@@ -110,7 +110,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackMessengerClick("telegram", activeTourTitle ?? "sticky_mobile")}
-              className="px-3 py-1.5 rounded-full bg-[#0088cc] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+              className="px-3 py-1.5 min-h-10 rounded-full bg-[#0088cc] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
             >
               <TelegramIcon className="w-3.5 h-3.5" />
               <span className={activeTourTitle ? "max-[390px]:sr-only" : ""}>Telegram</span>
@@ -121,7 +121,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
         {/* 4-Tab Bottom Navigation */}
         <nav
           aria-label="Мобильная нижняя навигация"
-          className="grid grid-cols-4 h-14 px-2"
+          className="grid grid-cols-4 h-12 px-2"
         >
           <Link
             href="/"

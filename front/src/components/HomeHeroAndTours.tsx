@@ -28,6 +28,7 @@ const CATEGORY_PILLS: FilterOption[] = [
   { key: "multiday", label: "Многодневные" },
   { key: "wine", label: "Винные" },
   { key: "mountain", label: "Горы и трекинг" },
+  { key: "private", label: "Индивидуальные" },
 ];
 
 function isOneDayTour(tour: TourListItem): boolean {
@@ -36,37 +37,9 @@ function isOneDayTour(tour: TourListItem): boolean {
 
 function matchesSearch(
   tour: TourListItem,
-  categoryPill: string,
-  destination: string,
   duration: string,
   format: string,
 ): boolean {
-  if (categoryPill !== "all") {
-    if (categoryPill === "oneday" && !isOneDayTour(tour)) return false;
-    if (categoryPill === "multiday" && isOneDayTour(tour)) return false;
-    if (
-      categoryPill !== "oneday" &&
-      categoryPill !== "multiday" &&
-      tour.category !== categoryPill
-    ) {
-      return false;
-    }
-  }
-
-  const haystack =
-    `${tour.title} ${tour.region ?? ""} ${tour.route_summary ?? ""} ${tour.short_description} ${tour.category}`.toLowerCase();
-
-  if (destination === "kazbegi" && !haystack.includes("казбек")) return false;
-  if (destination === "kakheti" && !haystack.includes("кахет")) return false;
-  if (destination === "svaneti" && !haystack.includes("сванет")) return false;
-  if (
-    destination === "tbilisi" &&
-    !haystack.includes("тбилиси") &&
-    !haystack.includes("вардз")
-  ) {
-    return false;
-  }
-
   if (duration === "1day" && !isOneDayTour(tour)) return false;
   if (duration === "multiday" && isOneDayTour(tour)) return false;
 
@@ -83,13 +56,12 @@ function matchesSearch(
 }
 
 export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
-  const [categoryPill, setCategoryPill] = useState<string>("all");
-  const [destination, setDestination] = useState<string>("all");
   const [duration, setDuration] = useState<string>("any");
   const [format, setFormat] = useState<string>("all");
 
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState("");
+  const [order, setOrder] = useState("default");
   const [limit, setLimit] = useState("");
   const regions = [
     ...new Set(tours.flatMap((t) => (t.region ? [t.region] : []))),
@@ -106,33 +78,33 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
             .join(" ")
             .toLowerCase()
             .includes(query.trim().toLowerCase()) &&
-          matchesSearch(tour, categoryPill, destination, duration, format),
+          matchesSearch(tour, duration, format),
       ),
-    [
-      tours,
-      query,
-      region,
-      currency,
-      limit,
-      categoryPill,
-      destination,
-      duration,
-      format,
-    ],
+    [tours, query, region, currency, limit, duration, format],
   );
+
+  const results =
+    !currency || order === "default"
+      ? filteredTours
+      : [...filteredTours].sort((a, b) =>
+          order === "asc" ? a.price - b.price : b.price - a.price,
+        );
 
   function handleHeroSearchSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const target = document.getElementById("tours");
-    target?.scrollIntoView({ behavior: "smooth" });
+    target?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
   }
 
   function resetAllFilters() {
     setQuery("");
     setRegion("");
+    setOrder("default");
     setLimit("");
-    setCategoryPill("all");
-    setDestination("all");
     setDuration("any");
     setFormat("all");
   }
@@ -140,7 +112,7 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
   return (
     <>
       <section className="bg-[#171c23] bg-gradient-to-br from-secondary/50 to-transparent text-surface">
-        <div className="mx-auto max-w-[1280px] px-5 py-8 sm:px-6 lg:px-12 lg:py-14">
+        <div className="mx-auto max-w-[1280px] px-5 py-6 sm:px-6 lg:px-12 lg:py-14">
           <div
             className={
               hero.image
@@ -158,11 +130,11 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
                 </div>
               )}
 
-              <h1 className="font-display text-[30px] sm:text-[40px] xl:text-[46px] text-balance font-bold text-surface max-w-4xl tracking-[-0.02em] leading-[1.12]">
+              <h1 className="font-display text-[28px] sm:text-[40px] xl:text-[46px] text-balance font-bold text-surface max-w-4xl tracking-[-0.02em] leading-[1.12]">
                 {hero.title}
               </h1>
 
-              <p className="text-base sm:text-lg text-surface-container-low mt-4 leading-relaxed">
+              <p className="text-sm sm:text-lg text-surface-container-low mt-3 leading-relaxed">
                 {hero.subtitle}
               </p>
 
@@ -188,38 +160,39 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
           </div>
 
           {tours.length > 0 && (
-            <div className="w-full mx-auto mt-8 bg-surface-container-lowest rounded-2xl shadow-floating p-3 md:p-4 text-left">
+            <div className="w-full mx-auto mt-5 lg:mt-8 bg-surface-container-lowest rounded-2xl shadow-floating p-3 md:p-4 text-left">
               <form
                 onSubmit={handleHeroSearchSubmit}
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch"
               >
-                <label className="flex flex-col px-3.5 py-2.5 bg-surface-container-low rounded-xl cursor-pointer">
+                <label className="min-w-0 flex flex-col px-3.5 py-2.5 bg-surface-container-low rounded-xl cursor-pointer">
                   <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-on-surface-variant flex items-center gap-1.5">
                     <MapPinIcon className="w-3.5 h-3.5 text-primary" />
                     Направление
                   </span>
                   <select
-                    value={destination}
-                    onChange={(e) => setDestination(e.target.value)}
-                    className="bg-transparent font-display text-[15px] text-on-surface outline-none cursor-pointer mt-1 font-semibold pr-2"
+                    value={region}
+                    onChange={(e) => setRegion(e.target.value)}
+                    className="min-w-0 w-full bg-transparent font-display text-base text-on-surface focus-visible:outline-primary cursor-pointer mt-1 font-semibold pr-2"
                   >
-                    <option value="all">Все регионы</option>
-                    <option value="kazbegi">Казбеги и горы</option>
-                    <option value="kakheti">Кахетия (Винный край)</option>
-                    <option value="svaneti">Сванетия (Башни)</option>
-                    <option value="tbilisi">Тбилиси и древние города</option>
+                    <option value="">Все регионы</option>
+                    {regions.map((r) => (
+                      <option key={r}>{r}</option>
+                    ))}
                   </select>
                 </label>
 
-                <label className="flex flex-col px-3.5 py-2.5 bg-surface-container-low rounded-xl cursor-pointer">
+                <label className="min-w-0 flex flex-col px-3.5 py-2.5 bg-surface-container-low rounded-xl cursor-pointer">
                   <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-on-surface-variant flex items-center gap-1.5">
                     <ClockIcon className="w-3.5 h-3.5 text-secondary" />
                     Длительность
                   </span>
                   <select
                     value={duration}
-                    onChange={(e) => setDuration(e.target.value)}
-                    className="bg-transparent font-display text-[15px] text-on-surface outline-none cursor-pointer mt-1 font-semibold pr-2"
+                    onChange={(e) => {
+                      setDuration(e.target.value);
+                    }}
+                    className="min-w-0 w-full bg-transparent font-display text-base text-on-surface focus-visible:outline-primary cursor-pointer mt-1 font-semibold pr-2"
                   >
                     <option value="any">Любая</option>
                     <option value="1day">1 день (без ночевки)</option>
@@ -227,15 +200,17 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
                   </select>
                 </label>
 
-                <label className="flex flex-col px-3.5 py-2.5 bg-surface-container-low rounded-xl cursor-pointer">
+                <label className="min-w-0 flex flex-col px-3.5 py-2.5 bg-surface-container-low rounded-xl cursor-pointer">
                   <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-on-surface-variant flex items-center gap-1.5">
                     <UsersIcon className="w-3.5 h-3.5 text-tertiary" />
                     Формат поездки
                   </span>
                   <select
                     value={format}
-                    onChange={(e) => setFormat(e.target.value)}
-                    className="bg-transparent font-display text-[15px] text-on-surface outline-none cursor-pointer mt-1 font-semibold pr-2"
+                    onChange={(e) => {
+                      setFormat(e.target.value);
+                    }}
+                    className="min-w-0 w-full bg-transparent font-display text-base text-on-surface focus-visible:outline-primary cursor-pointer mt-1 font-semibold pr-2"
                   >
                     <option value="all">Любой формат</option>
                     <option value="mountain">Горы и экспедиции</option>
@@ -256,7 +231,7 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
 
           {/* Dynamic Trust Badges Strip */}
           {hero.trust_badges.length > 0 && (
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 mt-8 text-xs font-semibold text-on-surface">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-5 mt-5 lg:mt-8 text-xs font-semibold text-on-surface">
               {hero.trust_badges.map((badge, idx) => (
                 <div
                   key={`${badge}-${idx}`}
@@ -304,9 +279,9 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
       ) : (
         <section
           id="tours"
-          className="w-full max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12 py-16 lg:py-24 scroll-mt-20"
+          className="w-full max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12 py-10 lg:py-16 scroll-mt-20"
         >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2 text-primary text-[11px] font-bold uppercase tracking-[0.08em]">
                 <span className="w-2.5 h-2.5 rounded-full bg-primary" />
@@ -324,20 +299,35 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
             <div
               role="group"
               aria-label="Фильтр туров по категориям"
-              className="flex flex-wrap items-center gap-2 p-1.5 bg-surface-container-low rounded-2xl lg:rounded-full"
+              className="flex flex-wrap items-center gap-1 p-1.5 bg-surface-container-low rounded-2xl"
             >
               {CATEGORY_PILLS.map((option) => {
-                const isSelected = categoryPill === option.key;
+                const isDuration =
+                  option.key === "oneday" || option.key === "multiday";
+                const value = option.key === "oneday" ? "1day" : option.key;
+                const isSelected =
+                  option.key === "all"
+                    ? duration === "any" && format === "all"
+                    : (isDuration ? duration : format) === value;
                 return (
                   <button
                     key={option.key}
                     type="button"
                     aria-pressed={isSelected}
-                    onClick={() => setCategoryPill(option.key)}
+                    onClick={() => {
+                      if (option.key === "all") {
+                        setDuration("any");
+                        setFormat("all");
+                      } else if (isDuration) {
+                        setDuration(isSelected ? "any" : value);
+                      } else {
+                        setFormat(isSelected ? "all" : value);
+                      }
+                    }}
                     className={
                       isSelected
-                        ? "px-4 py-2 rounded-full text-xs font-semibold bg-primary text-on-primary shadow-sm transition-all cursor-pointer"
-                        : "px-4 py-2 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-all cursor-pointer"
+                        ? "min-h-11 px-3 py-2 rounded-full text-xs font-semibold bg-primary text-on-primary shadow-sm transition-all cursor-pointer"
+                        : "min-h-11 px-3 py-2 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-all cursor-pointer"
                     }
                   >
                     {option.label}
@@ -347,9 +337,9 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3 mb-6 items-center">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5 items-center">
             <input
-              className="min-w-0 flex-auto border rounded-xl p-3"
+              className="col-span-2 lg:col-span-1 min-w-0 border border-outline-variant/50 bg-surface-container-lowest rounded-xl p-3"
               type="search"
               aria-label="Поиск туров"
               placeholder="Поиск туров"
@@ -358,7 +348,7 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
             />
             {!!regions.length && (
               <select
-                className="max-w-full border rounded-xl p-3"
+                className="min-w-0 border border-outline-variant/50 bg-surface-container-lowest rounded-xl p-3"
                 aria-label="Регион"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
@@ -372,23 +362,42 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
             {currency && (
               <input
                 type="number"
+                inputMode="decimal"
                 min="0"
                 step="0.01"
-                className="max-w-full border rounded-xl p-3"
+                className="min-w-0 border border-outline-variant/50 bg-surface-container-lowest rounded-xl p-3"
                 aria-label="Максимальная цена"
-                placeholder={`Цена до (${currency})`}
+                placeholder={`До ${currency}`}
                 value={limit}
                 onChange={(e) => setLimit(e.target.value)}
               />
             )}
+            {currency && (
+              <select
+                aria-label="Сортировка по цене"
+                className="col-span-2 lg:col-span-1 min-w-0 border border-outline-variant/50 bg-surface-container-lowest rounded-xl p-3"
+                value={order}
+                onChange={(e) => setOrder(e.target.value)}
+              >
+                <option value="default">Рекомендуемые</option>
+                <option value="asc">Сначала дешевле</option>
+                <option value="desc">Сначала дороже</option>
+              </select>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2 items-center justify-between text-sm mb-4">
             <span aria-live="polite">Найдено: {filteredTours.length}</span>
-            <button type="button" onClick={resetAllFilters}>
+            <button
+              className="text-primary font-semibold min-h-11 px-2 cursor-pointer"
+              type="button"
+              onClick={resetAllFilters}
+            >
               Сбросить
             </button>
           </div>
           {filteredTours.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredTours.map((tour) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-7">
+              {results.map((tour) => (
                 <TourCard key={tour.id} tour={tour} />
               ))}
             </div>
@@ -408,6 +417,9 @@ export function HomeHeroAndTours({ hero, tours }: HomeHeroAndToursProps) {
               >
                 Показать все туры
               </button>
+              <a className="text-primary font-semibold py-3" href="#request">
+                Запросить свой маршрут
+              </a>
             </div>
           )}
         </section>

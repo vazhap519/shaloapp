@@ -241,7 +241,7 @@ export function BookingForm({
             minLength={5}
             value={contactInfo}
             onChange={(e) => setContactInfo(e.target.value)}
-            placeholder="+7 999 123-45-67 или @username"
+            placeholder="Номер или @username"
             className="w-full px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:bg-surface-container-lowest transition-all"
           />
         </div>
