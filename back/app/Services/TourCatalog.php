@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Tour;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -20,6 +21,17 @@ final class TourCatalog
     {
         return Tour::ordered()->get()->map(fn (Tour $tour) => $tour->only(self::fields()))
             ->toJson(JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    }
+
+    public static function uploaded(UploadedFile $file): array
+    {
+        $ext = strtolower($file->getClientOriginalExtension());
+
+        return match ($ext) {
+            'docx', 'xlsx' => self::parse(json_encode(OfficeTours::read($file->getRealPath(), $ext), JSON_THROW_ON_ERROR)),
+            'xml', 'json' => self::parse($file->get()),
+            default => throw new InvalidArgumentException('Выберите XML, JSON, DOCX или XLSX.'),
+        };
     }
 
     public static function parse(string $source): array

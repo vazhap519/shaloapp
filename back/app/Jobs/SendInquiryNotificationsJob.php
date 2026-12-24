@@ -36,10 +36,13 @@ class SendInquiryNotificationsJob implements ShouldQueue
             return;
         }
 
+        // Telegram retries must not repeat a delivered email.
+        if ($this->attempts() <= 1) {
+            $emailNotifier->notifyNewInquiry($inquiry);
+        }
+
         if (config('services.telegram.enabled')) {
             app(TelegramNotifier::class)->notifyNewInquiry($inquiry);
         }
-
-        $emailNotifier->notifyNewInquiry($inquiry);
     }
 }

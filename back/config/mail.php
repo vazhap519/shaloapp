@@ -14,6 +14,7 @@ return [
     |
     */
 
+    'booking_admin' => env('BOOKING_ADMIN_EMAIL'),
     'receipts' => env('MAIL_SEND_RECEIPTS', false),
 
     'default' => env('MAIL_MAILER', 'log'),
