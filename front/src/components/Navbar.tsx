@@ -64,7 +64,7 @@ export function Navbar({ settings }: NavbarProps) {
 
         <nav
           aria-label="Основная навигация"
-          className="hidden md:flex whitespace-nowrap items-center gap-4 xl:gap-8"
+          className="hidden lg:flex whitespace-nowrap items-center gap-4 xl:gap-8"
         >
           {NAV_ITEMS.map((item) => {
             const isActive =
@@ -134,7 +134,7 @@ export function Navbar({ settings }: NavbarProps) {
             ref={menuButton}
             aria-controls="mobile-navigation"
             aria-expanded={mobileMenuOpen}
-            className="md:hidden w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"
+            className="lg:hidden w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"
           >
             {mobileMenuOpen ? (
               <CloseIcon className="w-5 h-5" />
@@ -147,7 +147,7 @@ export function Navbar({ settings }: NavbarProps) {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div id="mobile-navigation" className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain md:hidden border-t border-outline-variant/25 bg-surface-container-lowest shadow-card">
+        <div id="mobile-navigation" className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain lg:hidden border-t border-outline-variant/25 bg-surface-container-lowest shadow-card">
           <div className="max-w-[1280px] mx-auto px-5 py-5 flex flex-col gap-4">
             <nav
               aria-label="Мобильное меню"

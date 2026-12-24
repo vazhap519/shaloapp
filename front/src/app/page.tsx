@@ -78,7 +78,7 @@ export default async function HomePage() {
 
       {/* WHY US / ADVANTAGES SECTION (DYNAMIC FROM ADMIN) */}
       {advantages.length > 0 && (
-        <section className="w-full bg-surface-container-low py-16 lg:py-24">
+        <section className="w-full bg-surface-container-low py-12 lg:py-16">
           <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12">
             <div className="flex flex-col items-center text-center max-w-2xl mx-auto mb-14">
               <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-secondary mb-2">
@@ -210,7 +210,7 @@ export default async function HomePage() {
                     <span className="text-xs text-on-surface-variant line-clamp-1">
                       {review.tour_title
                         ? `Тур: ${review.tour_title}`
-                        : review.author_meta || "Путешественник GeoTours"}
+                        : review.author_meta || "Путешественник"}
                     </span>
                   </div>
                 </div>
@@ -293,7 +293,7 @@ export default async function HomePage() {
       )}
 
       {/* LEAD MAGNET SECTION (DYNAMIC FROM ADMIN) */}
-      <section className="w-full max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12 mb-8">
+      <section id="request" className="scroll-mt-24 w-full max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12 mb-8">
         <div className="relative rounded-3xl overflow-hidden bg-[#2D5A43] text-surface p-7 sm:p-12 lg:p-16 shadow-card-hover">
           <div className="absolute -right-20 -bottom-20 w-96 h-96 rounded-full bg-secondary-fixed/10 blur-3xl pointer-events-none" />
           <div className="absolute -left-20 -top-20 w-96 h-96 rounded-full bg-primary/20 blur-3xl pointer-events-none" />

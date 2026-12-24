@@ -182,7 +182,7 @@ export function Footer({ settings, tours }: FooterProps) {
 
         <div className="mt-12 pt-8 border-t border-outline-variant/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-on-surface-variant">
           <p>
-            © {currentYear} {settings.site_name} {settings.site_tagline}. Все
+            © {currentYear} {settings.site_name}. Все
             права защищены.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-on-surface-variant/85">
