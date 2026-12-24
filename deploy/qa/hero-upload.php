@@ -16,10 +16,10 @@ if (PHP_SAPI === 'cli-server') {
         exit('PHP upload error '.($file['error'] ?? 'missing'));
     }
     $settings = App\Models\Setting::firstOrFail();
-    if ($settings->hasMedia('hero_image')) {
+    if ($settings->hasMedia('qa_multipart_probe')) {
         throw new RuntimeException('Expected an empty QA collection');
     }
-    $media = $settings->addMedia($file['tmp_name'])->usingFileName('qa.png')->toMediaCollection('hero_image');
+    $media = $settings->addMedia($file['tmp_name'])->usingFileName('qa.png')->toMediaCollection('qa_multipart_probe');
     if (getimagesize($media->getPath('webp'))[2] !== IMAGETYPE_WEBP) {
         throw new RuntimeException('Invalid Hero conversion');
     }

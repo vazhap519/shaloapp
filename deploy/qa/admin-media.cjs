@@ -23,7 +23,9 @@ const fs = require('node:fs');
   };
   try {
     const old = await settings();
-    assert.ok(!JSON.stringify(old).includes('hero-kazbek.jpg'));
+    assert.equal(old.hero.image,null);
+    assert.deepEqual(old.contacts.gallery,[]);
+    assert.deepEqual(old.about.images,[]);
     assert.ok(!JSON.stringify(old).includes('old-tbilisi.jpg'));
     await page.goto('/');
     await page.goto('/admin/login');
@@ -45,14 +47,13 @@ const fs = require('node:fs');
       const root = page.locator('.fi-fo-field').filter({hasText:label}).last();
       await root.locator('.filepond--browser').waitFor({state:'attached'});
       await page.waitForLoadState('networkidle');
-      const [chooser] = await Promise.all([
-        page.waitForEvent('filechooser'),
-        root.locator('.filepond--label-action').click()
-      ]);
+      const chooser = root.locator('input.filepond--browser');
+      await root.locator('.filepond--label-action').waitFor();
       const response = page.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/upload-file'));
-      await chooser.setFiles({name,mimeType:'image/png',buffer});
+      await chooser.setInputFiles({name,mimeType:'image/png',buffer});
       assert.equal((await response).status(),200);
       await root.locator('[data-filepond-item-state="processing-complete"]').waitFor({state:'attached'});
+      await page.waitForLoadState('networkidle');
       console.log('uploaded',name);
     }
     await page.getByRole('button',{name:'Сохранить',exact:true}).first().click();
