@@ -42,6 +42,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(SITE_URL),
+    icons: settings.favicon
+      ? { icon: settings.favicon, apple: settings.favicon }
+      : { icon: "/icon.svg" },
     title: {
       default: title,
       template: `%s | ${settings.site_name}`,

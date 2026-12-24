@@ -68,6 +68,7 @@ jobs:
         run: |
           network=$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}' "$(docker compose ps -q front)")
           docker compose exec -T back php -r 'imagepng(imagecreatetruecolor(1200,800),null,0);' > "$RUNNER_TEMP/mobile/hero.png"
+          docker compose exec -T back php -r 'imagepng(imagecreatetruecolor(512,512));' > "$RUNNER_TEMP/mobile/favicon.png"
           docker run --rm -i --network "$network" -e QA_ADMIN_PASSWORD -e NODE_PATH=/test/node_modules -v "$RUNNER_TEMP/mobile:/test:ro" mcr.microsoft.com/playwright:v1.56.1-noble node < deploy/qa/admin-media.cjs
       - if: failure()
         run: docker compose logs --tail=15 nginx back edge front

@@ -69,6 +69,17 @@ class SettingResource extends Resource
                                     ->collection('site_logo')
                                     ->conversion('webp')
                                     ->image(),
+                                SpatieMediaLibraryFileUpload::make('favicon')
+                                    ->label('Favicon')
+                                    ->collection('favicon')
+                                    ->image()
+                                    ->acceptedFileTypes(['image/png'])
+                                    ->maxSize(1024)
+                                    ->rules(['dimensions:ratio=1/1,min_width=32,max_width=1024'])
+                                    ->validationMessages([
+                                        'dimensions' => 'Выберите квадратный PNG от 32 до 1024 пикселей.',
+                                    ])
+                                    ->helperText('Иконка сайта. Квадратный PNG до 1 МБ, рекомендуем 512 × 512. Удалите, чтобы вернуть стандартную иконку.'),
                                 Textarea::make('footer_description')
                                     ->label('Описание бренда в подвале (Footer)')
                                     ->rows(3),

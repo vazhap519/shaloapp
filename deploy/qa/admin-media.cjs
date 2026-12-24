@@ -23,6 +23,7 @@ const fs = require('node:fs');
   };
   try {
     const old = await settings();
+    assert.equal(old.favicon,null);
     assert.equal(old.hero.image,null);
     assert.deepEqual(old.contacts.gallery,[]);
     assert.deepEqual(old.about.images,[]);
@@ -43,7 +44,7 @@ const fs = require('node:fs');
     await tab('Главная');
     const buffer = fs.readFileSync('/test/hero.png');
     assert.ok(buffer.length>2800000);
-    for (const [label,name] of [['Фоновое фото Hero','hero-new.png'],['Логотип сайта','logo-new.png']]){
+    const upload = async (label,name,buffer) => {
       const root = page.locator('.fi-fo-field').filter({hasText:label}).last();
       await root.locator('.filepond--browser').waitFor({state:'attached'});
       await page.waitForLoadState('networkidle');
@@ -55,7 +56,11 @@ const fs = require('node:fs');
       await root.locator('[data-filepond-item-state="processing-complete"]').waitFor({state:'attached'});
       await page.waitForLoadState('networkidle');
       console.log('uploaded',name);
-    }
+    };
+    await upload('Фоновое фото Hero','hero-new.png',buffer);
+    await upload('Логотип сайта','logo-new.png',buffer);
+    const icon = fs.readFileSync('/test/favicon.png');
+    await upload('Favicon','favicon.png',icon);
     await page.getByRole('button',{name:'Сохранить',exact:true}).first().click();
     let current;
     await wait(async()=>{
@@ -77,6 +82,50 @@ const fs = require('node:fs');
       return page.evaluate(urls=>urls.every(url=>[...document.images].some(img=>img.src===url && img.naturalWidth>0)),[current.hero.image,current.site_logo]);
     },'home images missing');
     console.log('ADMIN_MEDIA_OK: logo and hero persisted and decoded on home');
+    const checkIcon = async (expected) => {
+      await wait(async()=>{
+        await page.goto('/');
+        const hrefs = await page.locator('link[rel="icon"]').evaluateAll(nodes=>nodes.map(n=>n.href));
+        return hrefs.length === 1 && hrefs[0] === expected;
+      },'unexpected browser icon '+expected);
+      const manifest = await (await page.request.get('/manifest.webmanifest')).json();
+      assert.equal(new URL(manifest.icons[0].src,baseURL).href,expected);
+      assert.equal((await page.request.get(expected)).status(),200);
+      if(expected.endsWith('.png')){
+        assert.equal(await page.locator('link[rel="apple-touch-icon"]').getAttribute('href'),expected);
+        assert.ok((await (await page.request.get(expected)).body()).equals(icon));
+      }
+    };
+    assert.ok(current.favicon?.endsWith('.png'));
+    await checkIcon(current.favicon);
+    await page.setViewportSize({width:390,height:844});
+    await checkIcon(current.favicon);
+    const removeIcon = async () => {
+      await page.goto('/admin/settings/1/edit');
+      await page.waitForLoadState('networkidle');
+      const root = page.locator('.fi-fo-field').filter({hasText:'Favicon'}).last();
+      await root.locator('.filepond--action-remove-item').click();
+      await root.locator('.filepond--item').waitFor({state:'detached'});
+      await page.waitForLoadState('networkidle');
+    };
+    const save = async () => page.getByRole('button',{name:'Сохранить',exact:true}).first().click();
+    await removeIcon();
+    await upload('Favicon','replacement.png',icon);
+    await save();
+    let replaced;
+    await wait(async()=>{
+      replaced = (await settings()).favicon;
+      return replaced && replaced !== current.favicon;
+    },'replacement did not persist');
+    await checkIcon(replaced);
+    await removeIcon();
+    await save();
+    await wait(async()=> (await settings()).favicon === null,'removal did not persist');
+    await checkIcon(baseURL+'/icon.svg');
+    const end = await settings();
+    assert.equal(end.site_logo,current.site_logo);
+    assert.equal(end.hero.image,current.hero.image);
+    console.log('FAVICON_OK desktop upload, mobile replacement, removal and fallback');
   } catch(error){
     console.log('page',new URL(page.url()).pathname);
     console.log(await page.locator('.filepond--file-status, .fi-no-notification-body').allTextContents());

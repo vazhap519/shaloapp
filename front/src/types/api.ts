@@ -238,6 +238,7 @@ export interface SiteSettings {
   site_name: string;
   site_tagline: string;
   site_logo: string | null;
+  favicon?: string | null;
   footer_description: string | null;
   hero: HeroSettings;
   home: HomeSettings;

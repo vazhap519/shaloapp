@@ -82,6 +82,7 @@ class SettingResource extends JsonResource
         return [
             'site_name' => $this->site_name,
             'site_tagline' => $this->site_tagline,
+            'favicon' => MediaUrlResolver::fromModelSingle($this->resource, 'favicon', ''),
             'site_logo' => MediaUrlResolver::fromModelSingle($this->resource, 'site_logo', 'webp', $this->site_logo),
             'footer_description' => $this->footer_description,
             'hero' => [
