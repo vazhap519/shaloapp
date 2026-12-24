@@ -82,6 +82,7 @@ class Tour extends Model implements HasMedia
         'price',
         'price_type',
         'vehicle_type',
+        'vehicle_options',
         'day_count',
         'daily_price',
         'currency',
@@ -109,6 +110,7 @@ class Tour extends Model implements HasMedia
         return [
             'available_dates' => 'array',
             'price' => 'decimal:2',
+            'vehicle_options' => 'array',
             'rating' => 'decimal:2',
             'reviews_count' => 'integer',
             'highlights' => 'array',
@@ -150,6 +152,21 @@ class Tour extends Model implements HasMedia
     protected static function booted(): void
     {
         static::saving(function (Tour $tour): void {
+            if ($tour->vehicle_options) {
+                $options = array_values($tour->vehicle_options);
+                foreach ($options as &$option) {
+                    $option = [
+                        'name' => trim($option['name']),
+                        'capacity' => (int) $option['capacity'],
+                        'rate' => round((float) $option['rate'], 2),
+                    ];
+                }
+                unset($option);
+                $tour->vehicle_options = $options;
+                $tour->vehicle_type = null;
+                $tour->price_type = 'vehicle';
+                $tour->daily_price = min(array_column($options, 'rate'));
+            }
             if ($tour->daily_price !== null) {
                 $days = (int) $tour->day_count;
                 $total = round((float) $tour->daily_price * $days, 2);

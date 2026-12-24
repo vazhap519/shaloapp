@@ -25,6 +25,8 @@ class StoreInquiryRequest extends FormRequest
             'message' => ['nullable', 'string', 'max:3000'],
             'preferred_channel' => ['nullable', 'string', 'in:whatsapp,telegram,phone'],
             'preferred_date' => ['nullable', 'string', 'max:64'],
+            'vehicle_name' => ['nullable', 'string', 'max:60', 'required_with:vehicle_total'],
+            'vehicle_total' => ['nullable', 'numeric', 'required_with:vehicle_name'],
             'guests_count' => ['nullable', 'integer', 'min:1', 'max:50'],
             'website' => ['nullable', 'string', 'max:0'],
         ];

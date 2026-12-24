@@ -29,6 +29,7 @@ export interface TourListItem {
   short_description: string;
   duration_days: string;
   price: number;
+  vehicle_options?: { name: string; capacity: number; rate: number }[];
   vehicle_type?: string | null;
   day_count?: number | null;
   daily_price?: number | null;
@@ -262,6 +263,8 @@ export interface InquiryPayload {
   message?: string;
   preferred_channel?: "whatsapp" | "telegram" | "phone";
   preferred_date?: string;
+  vehicle_name?: string;
+  vehicle_total?: number;
   guests_count?: number;
   website?: string;
 }

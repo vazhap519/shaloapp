@@ -327,7 +327,7 @@ final class TelegramBotService
                 $this->client->answerCallbackQuery($callbackId);
             }
             $inquiryId = (int) substr($data, strlen('adm:inq:'));
-            $inquiry = Inquiry::query()->with('tour:id,title,price,currency,price_type')->find($inquiryId);
+            $inquiry = Inquiry::query()->with('tour:id,title,price,currency,price_type,vehicle_options')->find($inquiryId);
             if ($inquiry === null) {
                 $this->sendOrEditMessage($chatId, $messageId, $isPhotoMessage, "Заявка #{$inquiryId} не найдена.");
                 return;
@@ -350,7 +350,7 @@ final class TelegramBotService
         if (preg_match('/^adm:st:(\d+):(in_progress|confirmed|closed)$/', $data, $matches) === 1) {
             $inquiryId = (int) $matches[1];
             $newStatus = $matches[2];
-            $inquiry = Inquiry::query()->with('tour:id,title,price,currency,price_type')->find($inquiryId);
+            $inquiry = Inquiry::query()->with('tour:id,title,price,currency,price_type,vehicle_options')->find($inquiryId);
 
             if ($inquiry === null) {
                 if ($callbackId !== '') {
@@ -1247,7 +1247,7 @@ final class TelegramBotService
             "👥 <b>Гостей:</b> {$guests}",
         ];
 
-        if ($tour !== null && (float) $tour->price > 0) {
+        if ($tour !== null && ! $tour->vehicle_options && (float) $tour->price > 0) {
             $total = $tour->estimatedTotal((int) $guests);
             $currency = $this->escape((string) ($tour->currency ?: '₾'));
             $receiptLines[] = "💰 <b>Ориентировочно итого:</b> ~{$currency}{$total}";

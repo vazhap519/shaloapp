@@ -13,6 +13,32 @@ class DailyPricingTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_multiple_vehicles_use_the_selected_rate_and_enforce_capacity(): void
+    {
+        $tour = Tour::create([
+            'title' => 'Fleet', 'short_description' => 'Short', 'full_description' => 'Full',
+            'day_count' => 3, 'is_active' => true,
+            'vehicle_options' => [
+                ['name' => 'Минивэн', 'capacity' => 7, 'rate' => 450.25],
+                ['name' => 'Седан', 'capacity' => 3, 'rate' => 300],
+            ],
+        ]);
+        $this->assertSame('900.00', $tour->price);
+        $this->assertSame('vehicle', $tour->price_type);
+        $data = [
+            'name' => 'Test', 'contact_info' => '@example', 'tour_id' => $tour->id,
+            'guests_count' => 4, 'vehicle_name' => 'Минивэн', 'vehicle_total' => 1350.75,
+        ];
+        $url = '/api/v1/inquiries';
+        $this->postJson($url, ['vehicle_name' => 'Седан', 'vehicle_total' => 900] + $data)
+            ->assertJsonValidationErrors('vehicle_name');
+        $this->postJson($url, ['vehicle_total' => 900] + $data)
+            ->assertJsonValidationErrors('vehicle_total');
+        $this->postJson($url, $data)->assertCreated();
+        $this->assertStringContainsString('Минивэн', \App\Models\Inquiry::first()->message);
+        $this->assertStringContainsString('1350.75', \App\Models\Inquiry::first()->message);
+    }
+
     public function test_daily_form_and_totals(): void
     {
         $this->actingAs(User::factory()->create());

@@ -25,7 +25,14 @@ export function BookingForm({
   messengers,
   fallbackGuide,
 }: BookingFormProps) {
-  const [guestsCount, setGuestsCount] = useState<number>(2);
+  const vehicles = tour.vehicle_options ?? [];
+  const maxGuests = vehicles.length ? Math.max(...vehicles.map(v => v.capacity)) : 20;
+  const [guestsCount, setGuestsCount] = useState(Math.min(2, maxGuests));
+  const [choice, setChoice] = useState("");
+  const available = vehicles.filter(v => v.capacity >= guestsCount);
+  const selected = available.find(v => v.name === choice) ??
+    available.slice().sort((a, b) => a.rate - b.rate)[0];
+  const amount = selected ? Math.round(selected.rate * 100) * (tour.day_count ?? 1) / 100 : tour.price;
   const [preferredDate, setPreferredDate] = useState<string>("");
   const submission = useRef<string | undefined>(undefined);
   const [email, setEmail] = useState("");
@@ -41,9 +48,9 @@ export function BookingForm({
     text: string;
   } | null>(null);
 
-  const unitPrice = formatPrice(tour.price);
-  const totalPrice = bookingTotal(tour.price, tour.price_type, guestsCount);
-  const whatsappHref = buildWhatsAppUrl(messengers, tour.title);
+  const unitPrice = formatPrice(amount);
+  const totalPrice = bookingTotal(amount, tour.price_type, guestsCount);
+  const whatsappHref = buildWhatsAppUrl(messengers, selected ? [tour.title, selected.name, guestsCount + " чел.", totalPrice + " " + tour.currency].join(", ") : tour.title);
   const telegramHref = buildTelegramUrl(messengers, tour.title, tour.id);
 
   const guideName = tour.guide?.name || fallbackGuide?.name || null;
@@ -84,6 +91,8 @@ export function BookingForm({
       name: trimmedName,
       contact_info: trimmedContact,
       tour_id: tour.id,
+      vehicle_name: selected?.name,
+      vehicle_total: selected ? amount : undefined,
       preferred_date: preferredDate || undefined,
       guests_count: guestsCount,
       message:
@@ -127,7 +136,30 @@ export function BookingForm({
         </span>
       </div>
 
-      {(tour.vehicle_type || tour.daily_price != null) && (
+      {selected ? (
+        <fieldset className="min-w-0 space-y-2">
+          <legend className="mb-2 font-bold">Выберите автомобиль</legend>
+          {vehicles.map(v => {
+            const full = v.capacity < guestsCount;
+            const checked = v.name === selected.name;
+            return (
+              <label key={v.name} className={"flex items-center gap-3 rounded-xl border p-3 text-sm " +
+                (checked ? "border-primary bg-primary/5 " : "border-outline/30 ") +
+                (full ? "opacity-60" : "cursor-pointer")}>
+                <input type="radio" name="vehicle" className="accent-primary" checked={checked}
+                  disabled={full} onChange={() => setChoice(v.name)} />
+                <span className="min-w-0 flex-1 break-words">
+                  <strong>{v.name}</strong> · до {v.capacity} чел.
+                  <span className="block">{full ? "Недостаточно мест" : formatPrice(v.rate) + " " + tour.currency + " в день"}</span>
+                </span>
+              </label>
+            );
+          })}
+          <p aria-live="polite" className="text-sm text-on-surface-variant">
+            {selected.name} · {formatPrice(selected.rate)} {tour.currency} × {tour.day_count} = {unitPrice} {tour.currency}
+          </p>
+        </fieldset>
+      ) : (tour.vehicle_type || tour.daily_price != null) && (
         <div className="text-sm text-on-surface-variant">
           {tour.vehicle_type && <p>Транспорт — {tour.vehicle_type}</p>}
           {tour.daily_price != null && tour.day_count && (
@@ -191,8 +223,8 @@ export function BookingForm({
               <button
                 type="button"
                 aria-label="Увеличить количество участников"
-                disabled={guestsCount >= 20}
-                onClick={() => setGuestsCount((prev) => Math.min(20, prev + 1))}
+                disabled={guestsCount >= maxGuests}
+                onClick={() => setGuestsCount((prev) => Math.min(maxGuests, prev + 1))}
                 className="w-10 h-10 rounded-lg bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold hover:bg-surface-container shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 +

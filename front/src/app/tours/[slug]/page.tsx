@@ -373,7 +373,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
               </span>
               <div className="flex items-baseline gap-1.5">
                 <span className="font-display text-2xl sm:text-3xl font-bold text-primary">
-                  {tour.currency}
+                  {tour.vehicle_options?.length ? 'от ' : ''}{tour.currency}
                   {unitPrice}
                 </span>
               </div>

@@ -49,6 +49,13 @@ class TourResource extends Resource
 
     private static function updateTotal(Get $get, Set $set): void
     {
+        $options = $get('vehicle_options') ?? [];
+        if ($options) {
+            $set('price_type', 'vehicle');
+            $rates = array_filter(array_column($options, 'rate'), 'is_numeric');
+            $set('daily_price', $rates ? min($rates) : null);
+            $set('day_count', $get('day_count') ?: 1);
+        }
         if (blank($get('daily_price'))) {
             $set('day_count', null);
 
@@ -111,13 +118,33 @@ class TourResource extends Resource
                             ->maxLength(80)
                             ->placeholder('Каждый день, Все включено, Отели 4★'),
 
+                        Repeater::make('vehicle_options')
+                            ->label('Автомобили на выбор')
+                            ->helperText('Для выбора на сайте добавьте варианты и укажите количество дней. В каталоге появится минимальная стоимость. Без вариантов действует обычная цена тура.')
+                            ->columnSpanFull()->columns(2)->defaultItems(0)->maxItems(20)
+                            ->addActionLabel('Добавить автомобиль')
+                            ->schema([
+                                TextInput::make('name')->label('Тип или модель')
+                                    ->datalist(Tour::VEHICLES)->required()->distinct()->maxLength(60)
+                                    ->columnSpanFull(),
+                                TextInput::make('capacity')->label('Мест для гостей')
+                                    ->required()->integer()->minValue(1)->maxValue(50),
+                                TextInput::make('rate')->label('Цена за сутки')
+                                    ->required()->numeric()->minValue(0.01)->maxValue(273972.60)
+                                    ->rules(['decimal:0,2'])->live(onBlur: true),
+                            ])
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(self::updateTotal(...)),
+
                         Select::make('vehicle_type')
+                            ->hidden(fn (Get $get): bool => filled($get('vehicle_options')))
                             ->label('Тип автомобиля')
                             ->options(array_combine(Tour::VEHICLES, Tour::VEHICLES))
                             ->placeholder('Не указан')
                             ->in(Tour::VEHICLES),
 
                         TextInput::make('daily_price')
+                            ->hidden(fn (Get $get): bool => filled($get('vehicle_options')))
                             ->label('Цена за 1 день')
                             ->helperText('Для фиксированной цены за весь тур оставьте поле пустым.')
                             ->numeric()->minValue(0)->maxValue(99999999.99)
@@ -127,7 +154,7 @@ class TourResource extends Resource
 
                         TextInput::make('day_count')
                             ->label('Количество дней')
-                            ->visible(fn (Get $get): bool => filled($get('daily_price')))
+                            ->visible(fn (Get $get): bool => filled($get('vehicle_options')) || filled($get('daily_price')))
                             ->integer()->required()->minValue(1)->maxValue(365)
                             ->live(onBlur: true)
                             ->afterStateUpdated(self::updateTotal(...)),
@@ -150,6 +177,7 @@ class TourResource extends Resource
                             ->placeholder('Легкий (подходит для семей и детей)'),
 
                         Select::make('price_type')
+                            ->hidden(fn (Get $get): bool => filled($get('vehicle_options')))
                             ->label('Тип цены')
                             ->options(Tour::PRICE_TYPES)
                             ->default('person')
@@ -158,7 +186,7 @@ class TourResource extends Resource
                             ->helperText('За группу или автомобиль сумма не умножается на число гостей.'),
 
                         TextInput::make('price')
-                            ->label('Стоимость за весь тур')
+                            ->label(fn (Get $get): string => filled($get('vehicle_options')) ? 'За весь тур, от' : 'Стоимость за весь тур')
                             ->readOnly(fn (Get $get): bool => filled($get('daily_price')))
                             ->maxValue(99999999.99)
                             ->numeric()

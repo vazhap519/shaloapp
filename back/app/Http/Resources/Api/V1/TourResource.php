@@ -93,6 +93,7 @@ class TourResource extends JsonResource
             'full_description' => $this->full_description,
             'duration_days' => $this->duration_days,
             'price' => (float) $this->price,
+            'vehicle_options' => $this->vehicle_options ?? [],
             'vehicle_type' => $this->vehicle_type,
             'day_count' => $this->day_count,
             'daily_price' => $this->daily_price === null ? null : (float) $this->daily_price,
