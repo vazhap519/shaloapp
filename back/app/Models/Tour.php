@@ -197,7 +197,11 @@ class Tour extends Model implements HasMedia
             }
         });
 
-        static::saved(fn () => FrontendRevalidator::revalidate());
+        static::saved(function (Tour $tour): void {
+            if ($tour->is_active || $tour->wasChanged('is_active')) {
+                FrontendRevalidator::revalidate();
+            }
+        });
         static::deleted(fn () => FrontendRevalidator::revalidate());
     }
 

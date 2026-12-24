@@ -292,7 +292,7 @@ class TourResource extends Resource
 
                         TextInput::make('map_embed_url')
                             ->label('Ссылка на маршрут в картах')
-                            ->url()->maxLength(255),
+                            ->url()->maxLength(2048),
 
                         TextInput::make('video_url')
                             ->label('Видео о туре (ссылка YouTube / Vimeo)')
