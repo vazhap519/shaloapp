@@ -1,6 +1,9 @@
 services:
   edge:
     ports: !reset []
+    networks:
+      default:
+        aliases: [qa.invalid]
     environment:
       SITE_HOST: qa.invalid
     volumes:

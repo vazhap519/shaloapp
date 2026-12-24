@@ -90,6 +90,11 @@ class SettingResource extends Resource
                                     ->conversion('webp')
                                     ->image()
                                     ->maxSize(10240)
+                                    ->validationMessages([
+                                        'max' => 'Файл слишком большой. Выберите фото до 10 МБ.',
+                                        'uploaded' => 'Загрузка не удалась. Выберите фото до 10 МБ и повторите попытку.',
+                                        'image' => 'Выберите изображение в формате JPEG, PNG или WebP.',
+                                    ])
                                     ->helperText('До 10 МБ. Изображение будет преобразовано в WebP.')
                                     ->columnSpanFull(),
                                 TagsInput::make('hero_trust_badges')
@@ -228,13 +233,13 @@ class SettingResource extends Resource
                                     ->label('Фото-лента на странице «Контакты» (авто WebP)')
                                     ->columnSpanFull()
                                     ->schema([
-                                        TextInput::make('caption')->label('Подпись на фото')->required(),
+                                        TextInput::make('caption')->label('Подпись на фото'),
                                         FileUpload::make('image')
                                             ->label('Фотография (авто WebP при сохранении)')
                                             ->image()
                                             ->disk('public')
                                             ->directory('settings/contacts')
-                                            ->required(),
+                                            ->helperText('Фото необязательно. Без него карточка не показывается на сайте.'),
                                     ])
                                     ->collapsible(),
                             ]),
@@ -253,13 +258,11 @@ class SettingResource extends Resource
                                     ->placeholder('https://wa.me/995555123456'),
                                 TextInput::make('telegram_username')
                                     ->label('Имя пользователя Telegram (без @)')
-                                    ->required()
-                                    ->placeholder('geotours_ge'),
+                                    ->placeholder('username'),
                                 TextInput::make('telegram_url')
                                     ->label('Ссылка Telegram')
                                     ->url()
-                                    ->required()
-                                    ->placeholder('https://t.me/geotours_ge'),
+                                    ->placeholder('https://t.me/username'),
                             ]),
 
                         Tab::make('SEO')

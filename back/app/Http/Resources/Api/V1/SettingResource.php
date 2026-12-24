@@ -75,6 +75,8 @@ class SettingResource extends JsonResource
                 'caption' => (string) ($item['caption'] ?? ''),
                 'image' => MediaUrlResolver::resolve(isset($item['image']) ? (string) $item['image'] : null),
             ])
+            ->filter(fn (array $item): bool => filled($item['image']))
+            ->values()
             ->all();
 
         return [

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main, master]
-    paths: ['deploy/vps/**', '.github/workflows/vps-check.yml']
+    paths: ['deploy/vps/**', 'deploy/qa/admin-media.cjs', 'back/app/Filament/Resources/SettingResource*', 'back/app/Filament/Resources/SettingResource/**', '.github/workflows/vps-check.yml']
 permissions:
   contents: read
 jobs:
@@ -18,7 +18,11 @@ jobs:
           bash -n deploy/vps/docker-ubuntu.sh
           docker run --rm --network none -e SITE_HOST=qa.invalid -v "$PWD/deploy/vps/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
       - name: Install on a disposable private network
-        run: bash deploy/vps/first-start.sh qa.invalid
+        run: |
+          export QA_ADMIN_PASSWORD=$(openssl rand -hex 24)
+          echo "::add-mask::$QA_ADMIN_PASSWORD"
+          echo "QA_ADMIN_PASSWORD=$QA_ADMIN_PASSWORD" >> "$GITHUB_ENV"
+          bash deploy/vps/first-start.sh qa.invalid
       - name: Check routes, assets and clean database
         run: |
           docker compose config --format json | jq -e '[.services[].ports[]?] | length == 0'
@@ -60,5 +64,10 @@ jobs:
           npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/mobile" playwright-core@1.56.1 web-vitals@5.1.0
           network=$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}' "$(docker compose ps -q front)")
           docker run --rm -i --network "$network" -e NODE_PATH=/test/node_modules -v "$RUNNER_TEMP/mobile:/test:ro" mcr.microsoft.com/playwright:v1.56.1-noble node < deploy/qa/mobile.cjs
+      - name: Save settings through Filament and render the new public images
+        run: |
+          network=$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}' "$(docker compose ps -q front)")
+          docker compose exec -T back php -r 'imagepng(imagecreatetruecolor(1200,800),null,0);' > "$RUNNER_TEMP/mobile/hero.png"
+          docker run --rm -i --network "$network" -e QA_ADMIN_PASSWORD -e NODE_PATH=/test/node_modules -v "$RUNNER_TEMP/mobile:/test:ro" mcr.microsoft.com/playwright:v1.56.1-noble node < deploy/qa/admin-media.cjs
       - if: failure()
         run: docker compose logs --tail=15 nginx back edge front

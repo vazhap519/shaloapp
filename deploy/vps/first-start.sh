@@ -86,7 +86,7 @@ done
 docker compose exec -T back php artisan list --raw | grep '^make:filament-user '
 echo 'Set your own administrator name, email and password.'
 if [[ "$files" == *:deploy/vps/ci.yml ]]; then
-    docker compose exec -T back php artisan make:filament-user --name=QA --email=qa@example.test --password="$(openssl rand -hex 24)" --no-interaction
+    docker compose exec -T back php artisan make:filament-user --name=QA --email=qa@example.test --password="${QA_ADMIN_PASSWORD:-$(openssl rand -hex 24)}" --no-interaction
 else
     docker compose exec back php artisan make:filament-user
 fi

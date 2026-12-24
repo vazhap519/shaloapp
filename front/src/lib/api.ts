@@ -130,7 +130,8 @@ async function serverFetchJson<T>(endpoint: string): Promise<T | null> {
   }
 
   const cached = runtimeStaleCache.get(endpoint);
-  if (cached && Date.now() - cached.fetchedAt < RUNTIME_FRESH_TTL_MS) {
+  // A freshly invalidated page must not reuse settings from before a media save.
+  if (endpoint !== "/settings" && cached && Date.now() - cached.fetchedAt < RUNTIME_FRESH_TTL_MS) {
     return cached.data as T;
   }
 

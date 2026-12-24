@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -20,6 +21,11 @@ final class MediaUrlResolver
         }
 
         $cleanPath = ltrim(preg_replace('#^/?storage/#', '', $trimmed) ?? $trimmed, '/');
+
+        // Legacy settings may reference demo images absent from this installation.
+        if (str_starts_with($cleanPath, 'settings/') && ! Storage::disk('public')->exists($cleanPath)) {
+            return null;
+        }
 
         return url('storage/' . $cleanPath);
     }
