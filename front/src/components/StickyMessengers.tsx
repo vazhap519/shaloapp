@@ -21,9 +21,9 @@ interface StickyMessengersProps {
 
 export function StickyMessengers({ messengers }: StickyMessengersProps) {
   const pathname = usePathname();
-  const { activeTourTitle, activeTourId } = useMessengerContext();
+  const { activeTourTitle, activeTourId, activeWhatsApp } = useMessengerContext();
 
-  const whatsappHref = buildWhatsAppUrl(messengers, activeTourTitle);
+  const whatsappHref = activeWhatsApp || buildWhatsAppUrl(messengers, activeTourTitle);
   const telegramHref = buildTelegramUrl(
     messengers,
     activeTourTitle,

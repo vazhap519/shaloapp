@@ -9,6 +9,14 @@ const tours = ["Казбеги и Гергети", "Винная Кахетия"
     price: 85.5 + 20 * i,
     currency: "₾",
     duration_days: i ? "1 день" : "3 дня",
+    day_count: i ? 1 : 3,
+    vehicle_options:
+      i === 2
+        ? [
+            { name: "Седан", capacity: 3, rate: 125.5 },
+            { name: "Минивэн", capacity: 7, rate: 230 },
+          ]
+        : [],
     rating: 4.8,
     reviews_count: 3,
     group_size: "До 8 человек",

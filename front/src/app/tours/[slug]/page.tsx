@@ -20,7 +20,7 @@ import { TourGallery } from "@/components/TourGallery";
 import { VideoSection } from "@/components/VideoSection";
 import { getEmbedVideoUrl } from "@/lib/video";
 import { TourVideoPlayer } from "@/components/TourVideoPlayer";
-import { TourMessengerBridge } from "@/context/MessengerContext";
+import { Favorite, RememberTour } from "@/components/TourLibrary";
 import {
   getVideos,
   getFaqs,
@@ -74,7 +74,7 @@ export async function generateMetadata({
   const title = tour.meta_title || tour.title;
   const description = tour.meta_description || tour.short_description;
   const ogTitle = tour.og_title || title;
-  const ogDescription = tour.og_description || description;
+  const ogDescription = tour.og_description || [tour.duration_days, (tour.vehicle_options?.length ? "от " : "") + formatPrice(tour.price) + " " + tour.currency + " " + priceUnit(tour.price_type), description].join(" · ");
   const canonical = tour.canonical_url || `/tours/${tour.slug}`;
   const cover = tour.main_image || tour.gallery.find(Boolean);
   const ogImages = cover
@@ -141,8 +141,13 @@ export default async function TourDetailPage({ params }: TourPageProps) {
     return video.tour_id === tour.id && source && source !== primaryVideo;
   });
 
+  const relevance = (item: (typeof allTours)[number]) =>
+    (tour.region && item.region === tour.region ? 4 : 0) +
+    (tour.category && item.category === tour.category ? 2 : 0) +
+    Number(tour.day_count ? item.day_count === tour.day_count : item.duration_days === tour.duration_days);
   const relatedTours = allTours
-    .filter((candidate) => candidate.slug !== tour.slug)
+    .filter((candidate) => candidate.slug !== tour.slug && candidate.id !== tour.id)
+    .sort((a,b) => relevance(b) - relevance(a))
     .slice(0, 3);
 
   const unitPrice = formatPrice(tour.price);
@@ -306,7 +311,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
 
   return (
     <article className="flex flex-col w-full bg-surface">
-      <TourMessengerBridge tourTitle={tour.title} tourId={tour.id} />
+      <RememberTour id={tour.id} />
 
       <script
         type="application/ld+json"
@@ -389,6 +394,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
+              <Favorite id={tour.id} title={tour.title} />
               <ShareTourButton title={tour.title} slug={tour.slug} />
               <a
                 href="#booking-card"
@@ -783,7 +789,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                 Смотрите также
               </span>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-on-surface">
-                Другие популярные туры по Грузии
+                Похожие туры
               </h2>
             </div>
             <Link

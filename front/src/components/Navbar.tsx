@@ -1,5 +1,7 @@
 "use client";
 
+import { LibraryLink } from "./TourLibrary";
+import { useMessengerContext } from "@/context/MessengerContext";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -50,7 +52,7 @@ export function Navbar({ settings }: NavbarProps) {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [mobileMenuOpen]);
 
-  const whatsappHref = buildWhatsAppUrl(settings.messengers);
+  const whatsappHref = useMessengerContext().activeWhatsApp || buildWhatsAppUrl(settings.messengers);
   const telegramHref = buildTelegramUrl(settings.messengers);
   const cleanPhoneHref = `tel:${settings.contacts.phone.replace(/[^\d+]/g, "")}`;
 
@@ -89,7 +91,8 @@ export function Navbar({ settings }: NavbarProps) {
           })}
         </nav>
 
-        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <LibraryLink />
           <div className="hidden xl:flex items-center gap-3">
             <a
               href={cleanPhoneHref}

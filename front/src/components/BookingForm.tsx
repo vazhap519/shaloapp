@@ -2,7 +2,9 @@
 
 import { formatPrice, priceUnit, bookingTotal } from "@/lib/price";
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useMessengerContext } from "@/context/MessengerContext";
+import { SITE_URL } from "@/lib/env";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   CheckCircleIcon,
   ShieldCheckIcon,
@@ -50,7 +52,23 @@ export function BookingForm({
 
   const unitPrice = formatPrice(amount);
   const totalPrice = bookingTotal(amount, tour.price_type, guestsCount);
-  const whatsappHref = buildWhatsAppUrl(messengers, selected ? [tour.title, selected.name, guestsCount + " чел.", totalPrice + " " + tour.currency].join(", ") : tour.title);
+  const vehicle = selected?.name || tour.vehicle_type;
+  const requestText = [
+    "Здравствуйте! Меня интересует тур «" + tour.title + "».",
+    "Дата: " + (preferredDate && preferredDate >= today ? preferredDate.split("-").reverse().join(".") : "по согласованию"),
+    "Гостей: " + guestsCount,
+    vehicle && "Автомобиль: " + vehicle,
+    "Продолжительность: " + tour.duration_days,
+    "Итого: " + totalPrice + " " + tour.currency,
+    SITE_URL + "/tours/" + tour.slug,
+    "Подскажите, пожалуйста, какие даты свободны?",
+  ].filter(Boolean).join("\n");
+  const whatsappHref = buildWhatsAppUrl(messengers, tour.title, requestText);
+  const { setActiveTour } = useMessengerContext();
+  useEffect(() => {
+    setActiveTour({ activeTourTitle: tour.title, activeTourId: tour.id, activeWhatsApp: whatsappHref });
+    return () => setActiveTour(null);
+  }, [setActiveTour, tour.id, tour.title, whatsappHref]);
   const telegramHref = buildTelegramUrl(messengers, tour.title, tour.id);
 
   const guideName = tour.guide?.name || fallbackGuide?.name || null;

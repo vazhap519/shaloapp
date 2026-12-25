@@ -9,7 +9,8 @@ export function getTourInquiryText(tourTitle?: string | null): string {
 
 export function buildWhatsAppUrl(
   messengers: MessengerSettings,
-  tourTitle?: string | null
+  tourTitle?: string | null,
+  message?: string
 ): string {
   const digits = messengers.whatsapp_number.replace(/\D/g, "");
   const baseUrl = digits
@@ -20,7 +21,7 @@ export function buildWhatsAppUrl(
     return baseUrl;
   }
 
-  const text = getTourInquiryText(tourTitle);
+  const text = message || getTourInquiryText(tourTitle);
   const separator = baseUrl.includes("?") ? "&" : "?";
   return `${baseUrl}${separator}text=${encodeURIComponent(text)}`;
 }

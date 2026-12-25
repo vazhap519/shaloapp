@@ -1,3 +1,4 @@
+import { WhatsAppLink } from "@/context/MessengerContext";
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import {
@@ -37,7 +38,7 @@ export function Footer({ settings, tours }: FooterProps) {
                 "Организуем душевные групповые и индивидуальные путешествия по всей Грузии с 2018 года."}
             </p>
             <div className="flex items-center gap-2 pt-1">
-              <a
+              <WhatsAppLink
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -46,7 +47,7 @@ export function Footer({ settings, tours }: FooterProps) {
               >
                 <WhatsAppIcon className="w-3.5 h-3.5" />
                 <span>WhatsApp</span>
-              </a>
+              </WhatsAppLink>
               {telegramHref && (<a
                 href={telegramHref}
                 target="_blank"

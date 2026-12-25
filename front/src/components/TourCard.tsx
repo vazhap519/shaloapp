@@ -1,4 +1,5 @@
 import { formatPrice, priceUnit } from "@/lib/price";
+import { Favorite } from "./TourLibrary";
 import Link from "next/link";
 import {
   ArrowRightIcon,
@@ -19,6 +20,7 @@ export function TourCard({ tour }: TourCardProps) {
 
   return (
     <article className="group min-w-0 break-words flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1">
+      <div className="relative">
       <Link
         href={`/tours/${tour.slug}`}
         className="relative aspect-[16/9] overflow-hidden block bg-surface-container"
@@ -38,7 +40,7 @@ export function TourCard({ tour }: TourCardProps) {
         )}
 
         {(tour.badge || tour.secondary_badge) && (
-          <div className="absolute top-4 left-4 right-4 flex flex-wrap gap-2">
+          <div className="absolute top-4 left-4 right-16 flex flex-wrap gap-2">
             {tour.badge && (
               <span className="px-3 py-1 rounded-full bg-primary text-on-primary text-[11px] font-bold uppercase tracking-[0.06em] shadow-sm">
                 {tour.badge}
@@ -57,6 +59,8 @@ export function TourCard({ tour }: TourCardProps) {
           <span>{tour.duration_days}</span>
         </div>
       </Link>
+      <Favorite compact id={tour.id} title={tour.title} />
+      </div>
 
       <div className="p-6 flex flex-col flex-1 justify-between gap-5">
         <div className="flex flex-col gap-2.5">
