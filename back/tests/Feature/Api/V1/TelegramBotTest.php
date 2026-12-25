@@ -12,6 +12,7 @@ use App\Models\Tour;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpClientRequest;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -24,11 +25,37 @@ class TelegramBotTest extends TestCase
     {
         parent::setUp();
         Cache::flush();
-        config(['services.telegram.allow_in_tests' => true]);
+        config(['services.telegram.enabled' => true, 'services.telegram.allow_in_tests' => true]);
+        if (! app('router')->has('api.v1.telegram.webhook')) {
+            app('router')->middleware('api')->prefix('api/v1')->group(base_path('routes/telegram.php'));
+        }
 
         Http::fake([
             'https://api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 101]], 200),
         ]);
+    }
+
+    public function test_disabled_notifications_skip_tour_and_duplicate_settings_queries(): void
+    {
+        config(['services.telegram.bot_token' => '']);
+        $tour = $this->createTour();
+        $inquiry = Inquiry::query()->create([
+            'name' => 'Load Test',
+            'contact_info' => 'qa@example.test',
+            'tour_id' => $tour->id,
+            'status' => Inquiry::STATUS_NEW,
+        ]);
+
+        DB::enableQueryLog();
+        try {
+            app()->call([new SendInquiryNotificationsJob($inquiry->id), 'handle']);
+            $queries = collect(DB::getQueryLog())->pluck('query');
+        } finally {
+            DB::disableQueryLog();
+        }
+
+        $this->assertCount(0, $queries->filter(fn (string $sql) => str_contains($sql, '"tours"')));
+        $this->assertCount(1, $queries->filter(fn (string $sql) => str_contains($sql, '"settings"')));
     }
 
     private function createSetting(string $secret = 'secret-qa-token'): Setting
@@ -81,6 +108,16 @@ class TelegramBotTest extends TestCase
         return $this->postJson('/api/v1/telegram/webhook', $update, [
             'X-Telegram-Bot-Api-Secret-Token' => $secret,
         ]);
+    }
+
+    public function test_webhook_rejects_requests_when_secret_is_not_configured(): void
+    {
+        config(['services.telegram.webhook_secret' => '']);
+        $this->createSetting('');
+
+        $this->postJson('/api/v1/telegram/webhook', ['update_id' => 1])->assertForbidden();
+        $this->postWebhook(['update_id' => 2], 'arbitrary')->assertForbidden();
+        Http::assertNothingSent();
     }
 
     public function test_webhook_enforces_secret_token(): void
@@ -531,6 +568,26 @@ class TelegramBotTest extends TestCase
                 && str_contains((string) $mediaJson, 'kazbegi-1.webp')
                 && str_contains((string) $mediaJson, 'kazbegi-2.webp');
         });
+    }
+
+    public function test_tour_gallery_can_reach_photos_beyond_the_first_album(): void
+    {
+        $this->createSetting();
+        $tour = $this->createTour();
+        $tour->update(['gallery' => array_map(fn ($i) => "https://cdn.example.com/tours/gallery-{$i}.webp", range(1, 12))]);
+        foreach (['', ':10'] as $i => $suffix) {
+            $this->postWebhook([
+                'update_id' => 700 + $i,
+                'callback_query' => [
+                    'id' => 'cb-album-'.$i,
+                    'from' => ['id' => 444555, 'first_name' => 'Мария'],
+                    'message' => ['message_id' => 700 + $i, 'chat' => ['id' => 444555, 'type' => 'private']],
+                    'data' => "tour:gallery:{$tour->id}{$suffix}",
+                ],
+            ])->assertStatus(200);
+        }
+        Http::assertSent(fn (HttpClientRequest $req) => str_contains(json_encode($req->data()), "tour:gallery:{$tour->id}:10"));
+        Http::assertSent(fn (HttpClientRequest $req) => str_contains(json_encode($req->data()), 'gallery-12.webp'));
     }
 
     public function test_blog_menu_and_article_view_in_bot(): void

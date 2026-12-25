@@ -1,8 +1,10 @@
 "use client";
 
+import { LibraryLink } from "./TourLibrary";
+import { useMessengerContext } from "@/context/MessengerContext";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import {
   CloseIcon,
@@ -27,6 +29,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { label: "Главная", href: "/" },
   { label: "Все туры", href: "/#tours" },
+  { label: "Видео", href: "/videos" },
   { label: "Блог", href: "/blog" },
   { label: "О нас", href: "/about" },
   { label: "Контакты", href: "/contacts" },
@@ -36,7 +39,20 @@ export function Navbar({ settings }: NavbarProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const whatsappHref = buildWhatsAppUrl(settings.messengers);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [mobileMenuOpen]);
+
+  const whatsappHref = useMessengerContext().activeWhatsApp || buildWhatsAppUrl(settings.messengers);
   const telegramHref = buildTelegramUrl(settings.messengers);
   const cleanPhoneHref = `tel:${settings.contacts.phone.replace(/[^\d+]/g, "")}`;
 
@@ -51,7 +67,7 @@ export function Navbar({ settings }: NavbarProps) {
 
         <nav
           aria-label="Основная навигация"
-          className="hidden md:flex items-center gap-8"
+          className="hidden lg:flex whitespace-nowrap items-center gap-4 xl:gap-5"
         >
           {NAV_ITEMS.map((item) => {
             const isActive =
@@ -75,8 +91,9 @@ export function Navbar({ settings }: NavbarProps) {
           })}
         </nav>
 
-        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-          <div className="hidden lg:flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <LibraryLink />
+          <div className="hidden xl:flex items-center gap-3">
             <a
               href={cleanPhoneHref}
               className="text-sm font-semibold text-on-surface hover:text-primary transition-colors"
@@ -94,7 +111,7 @@ export function Navbar({ settings }: NavbarProps) {
               >
                 <WhatsAppIcon className="w-4 h-4" />
               </a>
-              <a
+              {telegramHref && (<a
                 href={telegramHref}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -103,7 +120,7 @@ export function Navbar({ settings }: NavbarProps) {
                 className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:bg-[#0088cc] hover:text-white transition-colors"
               >
                 <TelegramIcon className="w-4 h-4" />
-              </a>
+              </a>)}
             </div>
           </div>
 
@@ -118,8 +135,10 @@ export function Navbar({ settings }: NavbarProps) {
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? "Закрыть меню" : "Открыть меню"}
+            ref={menuButton}
+            aria-controls="mobile-navigation"
             aria-expanded={mobileMenuOpen}
-            className="md:hidden w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"
+            className="lg:hidden w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors"
           >
             {mobileMenuOpen ? (
               <CloseIcon className="w-5 h-5" />
@@ -132,7 +151,7 @@ export function Navbar({ settings }: NavbarProps) {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-outline-variant/25 bg-surface-container-lowest shadow-card">
+        <div id="mobile-navigation" className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain lg:hidden border-t border-outline-variant/25 bg-surface-container-lowest shadow-card">
           <div className="max-w-[1280px] mx-auto px-5 py-5 flex flex-col gap-4">
             <nav
               aria-label="Мобильное меню"
@@ -181,7 +200,7 @@ export function Navbar({ settings }: NavbarProps) {
                   <WhatsAppIcon className="w-4 h-4" />
                   <span>WhatsApp</span>
                 </a>
-                <a
+                {telegramHref && (<a
                   href={telegramHref}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -190,7 +209,7 @@ export function Navbar({ settings }: NavbarProps) {
                 >
                   <TelegramIcon className="w-4 h-4" />
                   <span>Telegram</span>
-                </a>
+                </a>)}
               </div>
 
               <Link

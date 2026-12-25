@@ -40,12 +40,15 @@ if (apiUrl) {
 }
 
 const nextConfig: NextConfig = {
+  // Keep compression enabled when Next.js runs without the Compose proxy.
+  compress: process.env.NGINX_COMPRESSION !== "1",
   staticPageGenerationTimeout: 180,
   experimental: {
     cpus: 2,
     staticGenerationMaxConcurrency: 2,
   },
   images: {
+    formats: ["image/avif", "image/webp"],
     unoptimized: process.env.NODE_ENV !== "production",
     remotePatterns,
   },

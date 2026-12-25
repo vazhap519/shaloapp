@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\WebpUpload;
 use App\Filament\Resources\TourResource\Pages;
 use App\Models\Tour;
 use BackedEnum;
@@ -19,6 +20,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
@@ -45,6 +47,26 @@ class TourResource extends Resource
     protected static ?string $pluralModelLabel = 'Туры';
 
     protected static ?int $navigationSort = 1;
+
+    private static function updateTotal(Get $get, Set $set): void
+    {
+        $options = $get('vehicle_options') ?? [];
+        if ($options) {
+            $set('price_type', 'vehicle');
+            $rates = array_filter(array_column($options, 'rate'), 'is_numeric');
+            $set('daily_price', $rates ? min($rates) : null);
+            $set('day_count', $get('day_count') ?: 1);
+        }
+        if (blank($get('daily_price'))) {
+            $set('day_count', null);
+
+            return;
+        }
+        $days = (int) ($get('day_count') ?? 1);
+        $set('day_count', $days);
+        $set('duration_days', Tour::durationLabel($days));
+        $set('price', round((float) $get('daily_price') * $days, 2));
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -97,7 +119,49 @@ class TourResource extends Resource
                             ->maxLength(80)
                             ->placeholder('Каждый день, Все включено, Отели 4★'),
 
+                        Repeater::make('vehicle_options')
+                            ->label('Автомобили на выбор')
+                            ->helperText('Для выбора на сайте добавьте варианты и укажите количество дней. В каталоге появится минимальная стоимость. Без вариантов действует обычная цена тура.')
+                            ->columnSpanFull()->columns(2)->defaultItems(0)->maxItems(20)
+                            ->addActionLabel('Добавить автомобиль')
+                            ->schema([
+                                TextInput::make('name')->label('Тип или модель')
+                                    ->datalist(Tour::VEHICLES)->required()->distinct()->maxLength(60)
+                                    ->columnSpanFull(),
+                                TextInput::make('capacity')->label('Мест для гостей')
+                                    ->required()->integer()->minValue(1)->maxValue(50),
+                                TextInput::make('rate')->label('Цена за сутки')
+                                    ->required()->numeric()->minValue(0.01)->maxValue(273972.60)
+                                    ->rules(['decimal:0,2'])->live(onBlur: true),
+                            ])
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(self::updateTotal(...)),
+
+                        Select::make('vehicle_type')
+                            ->hidden(fn (Get $get): bool => filled($get('vehicle_options')))
+                            ->label('Тип автомобиля')
+                            ->options(array_combine(Tour::VEHICLES, Tour::VEHICLES))
+                            ->placeholder('Не указан')
+                            ->in(Tour::VEHICLES),
+
+                        TextInput::make('daily_price')
+                            ->hidden(fn (Get $get): bool => filled($get('vehicle_options')))
+                            ->label('Цена за 1 день')
+                            ->helperText('Для фиксированной цены за весь тур оставьте поле пустым.')
+                            ->numeric()->minValue(0)->maxValue(99999999.99)
+                            ->rules(['decimal:0,2'])
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(self::updateTotal(...)),
+
+                        TextInput::make('day_count')
+                            ->label('Количество дней')
+                            ->visible(fn (Get $get): bool => filled($get('vehicle_options')) || filled($get('daily_price')))
+                            ->integer()->required()->minValue(1)->maxValue(365)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(self::updateTotal(...)),
+
                         TextInput::make('duration_days')
+                            ->readOnly(fn (Get $get): bool => filled($get('daily_price')))
                             ->label('Длительность')
                             ->required()
                             ->maxLength(120)
@@ -113,8 +177,19 @@ class TourResource extends Resource
                             ->maxLength(120)
                             ->placeholder('Легкий (подходит для семей и детей)'),
 
+                        Select::make('price_type')
+                            ->hidden(fn (Get $get): bool => filled($get('vehicle_options')))
+                            ->label('Тип цены')
+                            ->options(Tour::PRICE_TYPES)
+                            ->default('person')
+                            ->required()
+                            ->in(array_keys(Tour::PRICE_TYPES))
+                            ->helperText('За группу или автомобиль сумма не умножается на число гостей.'),
+
                         TextInput::make('price')
-                            ->label('Стоимость')
+                            ->label(fn (Get $get): string => filled($get('vehicle_options')) ? 'За весь тур, от' : 'Стоимость за весь тур')
+                            ->readOnly(fn (Get $get): bool => filled($get('daily_price')))
+                            ->maxValue(99999999.99)
                             ->numeric()
                             ->required()
                             ->minValue(0),
@@ -154,6 +229,14 @@ class TourResource extends Resource
                             ->numeric()
                             ->default(0),
 
+                        Repeater::make('available_dates')
+                            ->simple(\Filament\Forms\Components\DatePicker::make('date')->required())
+                            ->label('Доступные даты поездки')
+                            ->helperText('Если список пуст, дату можно согласовать с гидом.')
+                            ->addActionLabel('Добавить дату')
+                            ->defaultItems(0)
+                            ->columnSpanFull(),
+
                         Toggle::make('is_active')
                             ->label('Активен (отображать на сайте)')
                             ->default(true)
@@ -181,14 +264,14 @@ class TourResource extends Resource
                     ->description('Все загруженные изображения автоматически конвертируются в облегченный формат .webp через Spatie Media Library.')
                     ->columns(2)
                     ->schema([
-                        SpatieMediaLibraryFileUpload::make('main_image')
+                        WebpUpload::make('main_image')
                             ->label('Главное фото (авто WebP)')
                             ->collection('main_image')
                             ->conversion('webp')
                             ->image()
                             ->imageEditor(),
 
-                        SpatieMediaLibraryFileUpload::make('gallery')
+                        WebpUpload::make('gallery')
                             ->label('Фотогалерея (авто WebP)')
                             ->collection('gallery')
                             ->conversion('webp')
@@ -201,6 +284,15 @@ class TourResource extends Resource
                             ->maxLength(220)
                             ->placeholder('Троицкая церковь Гергети на фоне горы Казбек — тур по Грузии')
                             ->columnSpanFull(),
+
+                        WebpUpload::make('route_map_image')
+                            ->label('Карта маршрута')
+                            ->collection('route_map_image')
+                            ->image(),
+
+                        TextInput::make('map_embed_url')
+                            ->label('Ссылка на маршрут в картах')
+                            ->url()->maxLength(2048),
 
                         TextInput::make('video_url')
                             ->label('Видео о туре (ссылка YouTube / Vimeo)')
@@ -244,7 +336,7 @@ class TourResource extends Resource
                             ->placeholder('Ведущий гид по Кавказу, опыт 9 лет')
                             ->columnSpanFull(),
 
-                        SpatieMediaLibraryFileUpload::make('guide_photo')
+                        WebpUpload::make('guide_photo')
                             ->label('Фото гида (авто WebP)')
                             ->collection('guide_photo')
                             ->conversion('webp')
@@ -363,7 +455,7 @@ class TourResource extends Resource
 
                 TextColumn::make('price')
                     ->label('Цена')
-                    ->formatStateUsing(fn (Tour $record): string => ($record->currency ?: '₾') . number_format((float) $record->price, 0, '.', ' '))
+                    ->formatStateUsing(fn (Tour $record): string => ($record->currency ?: '₾') . number_format((float) $record->price, 2, ',', ' ').' '.$record->priceUnit())
                     ->sortable(),
 
                 ToggleColumn::make('is_active')

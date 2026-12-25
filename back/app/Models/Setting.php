@@ -87,6 +87,7 @@ class Setting extends Model implements HasMedia
 
     public function registerMediaCollections(): void
     {
+        $this->addMediaCollection('favicon')->acceptsMimeTypes(['image/png', 'image/webp'])->singleFile();
         $this->addMediaCollection('site_logo')->singleFile();
         $this->addMediaCollection('hero_image')->singleFile();
         $this->addMediaCollection('about_images');

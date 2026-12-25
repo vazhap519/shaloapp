@@ -15,13 +15,13 @@ class TelegramWebhookController extends Controller
         TelegramApiClient $client,
         TelegramBotService $bot,
     ): JsonResponse {
+        abort_unless(config('services.telegram.enabled'), 404);
+
         $expectedSecret = $client->getWebhookSecret();
 
-        if ($expectedSecret !== '') {
-            $providedSecret = (string) $request->header('X-Telegram-Bot-Api-Secret-Token', '');
-            if (! hash_equals($expectedSecret, $providedSecret)) {
-                return response()->json(['message' => 'Forbidden'], 403);
-            }
+        $providedSecret = (string) $request->header('X-Telegram-Bot-Api-Secret-Token', '');
+        if ($expectedSecret === '' || ! hash_equals($expectedSecret, $providedSecret)) {
+            return response()->json(['message' => 'Forbidden'], 403);
         }
 
         try {

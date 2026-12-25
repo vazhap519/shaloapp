@@ -12,6 +12,21 @@ class InquiriesApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_valid_inquiry_queues_one_notification_in_database(): void
+    {
+        config(['queue.default' => 'database']);
+
+        $this->postJson('/api/v1/inquiries', [
+            'name' => 'Queue Test',
+            'contact_info' => '+7 999 123-45-67',
+        ])->assertCreated();
+
+        $this->assertDatabaseCount('jobs', 1);
+        $job = app('queue')->connection('database')->pop();
+        $this->assertNotNull($job);
+        $this->assertSame(\App\Jobs\SendInquiryNotificationsJob::class, $job->resolveName());
+    }
+
     public function test_store_creates_inquiry_and_returns_201(): void
     {
         $tour = Tour::query()->create([
@@ -57,6 +72,41 @@ class InquiriesApiTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonPath('errors.name.0', 'Пожалуйста, укажите ваше имя.')
             ->assertJsonPath('errors.contact_info.0', 'Укажите телефон, WhatsApp или Telegram для связи.');
+    }
+
+    public function test_repeat_submission_is_stored_once_and_keeps_history(): void
+    {
+        \Illuminate\Support\Facades\Queue::fake();
+        config(['mail.default' => 'smtp', 'mail.receipts' => true]);
+        $payload = [
+            'request_id' => (string) \Illuminate\Support\Str::uuid(),
+            'confirmation_email' => 'guest@example.test',
+            'name' => 'Анна',
+            'contact_info' => 'qa@example.test',
+        ];
+        $this->postJson('/api/v1/inquiries', $payload)->assertCreated();
+        $this->postJson('/api/v1/inquiries', $payload)->assertCreated();
+        $this->assertDatabaseCount('inquiries', 1);
+        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendInquiryReceipt::class, 1);
+        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\SendInquiryNotificationsJob::class, 1);
+        $row = Inquiry::firstOrFail();
+        $row->update(['status' => Inquiry::STATUS_IN_PROGRESS]);
+        $row->update(['status' => Inquiry::STATUS_CONFIRMED]);
+        $this->assertSame(['in_progress', 'confirmed'], array_column($row->fresh()->status_history, 'to'));
+    }
+
+    public function test_dates_match_the_tour_schedule(): void
+    {
+        $tour = Tour::create([
+            'title' => 'Test', 'slug' => 'calendar-test', 'short_description' => 'Test',
+            'full_description' => 'Test', 'duration_days' => '1', 'price' => 100,
+            'available_dates' => ['2099-04-01'],
+        ]);
+        $payload = ['tour_id' => $tour->id, 'name' => 'Test', 'contact_info' => 'qa@example.test'];
+        $this->postJson('/api/v1/inquiries', $payload + ['preferred_date' => '2099-04-02'])
+            ->assertJsonValidationErrors('preferred_date');
+        $this->postJson('/api/v1/inquiries', $payload + ['preferred_date' => '2099-04-01'])
+            ->assertCreated();
     }
 
     public function test_store_rejects_filled_honeypot_website_field(): void

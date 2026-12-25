@@ -17,6 +17,44 @@ class Tour extends Model implements HasMedia
     use HasFactory;
     use InteractsWithMedia;
 
+    public const VEHICLES = [
+        'Седан', 'Универсал', 'Кроссовер', 'Внедорожник 4×4',
+        'Минивэн', 'Микроавтобус', 'Автобус',
+    ];
+
+    public static function durationLabel(int $days): string
+    {
+        $suffix = ($days % 100 >= 11 && $days % 100 <= 14) ? 'дней' : match ($days % 10) {
+            1 => 'день',
+            2, 3, 4 => 'дня',
+            default => 'дней',
+        };
+
+        return "$days $suffix";
+    }
+
+    public const PRICE_TYPES = [
+        'person' => 'За человека',
+        'group' => 'За группу',
+        'vehicle' => 'За автомобиль',
+    ];
+
+    public function priceUnit(): string
+    {
+        return match ($this->price_type) {
+            'group' => 'за группу',
+            'vehicle' => 'за автомобиль',
+            default => '/ чел',
+        };
+    }
+
+    public function estimatedTotal(int $guests): float
+    {
+        $units = in_array($this->price_type, ['group', 'vehicle'], true) ? 1 : $guests;
+
+        return round((float) $this->price * $units, 2);
+    }
+
     protected $fillable = [
         'title',
         'slug',
@@ -24,6 +62,7 @@ class Tour extends Model implements HasMedia
         'region',
         'badge',
         'secondary_badge',
+        'available_dates',
         'route_summary',
         'route_distance',
         'route_elevation',
@@ -41,6 +80,11 @@ class Tour extends Model implements HasMedia
         'full_description',
         'duration_days',
         'price',
+        'price_type',
+        'vehicle_type',
+        'vehicle_options',
+        'day_count',
+        'daily_price',
         'currency',
         'price_secondary',
         'main_image',
@@ -64,7 +108,9 @@ class Tour extends Model implements HasMedia
     protected function casts(): array
     {
         return [
+            'available_dates' => 'array',
             'price' => 'decimal:2',
+            'vehicle_options' => 'array',
             'rating' => 'decimal:2',
             'reviews_count' => 'integer',
             'highlights' => 'array',
@@ -106,6 +152,33 @@ class Tour extends Model implements HasMedia
     protected static function booted(): void
     {
         static::saving(function (Tour $tour): void {
+            if ($tour->vehicle_options) {
+                $options = array_values($tour->vehicle_options);
+                foreach ($options as &$option) {
+                    $option = [
+                        'name' => trim($option['name']),
+                        'capacity' => (int) $option['capacity'],
+                        'rate' => round((float) $option['rate'], 2),
+                    ];
+                }
+                unset($option);
+                $tour->vehicle_options = $options;
+                $tour->vehicle_type = null;
+                $tour->price_type = 'vehicle';
+                $tour->daily_price = min(array_column($options, 'rate'));
+            }
+            if ($tour->daily_price !== null) {
+                $days = (int) $tour->day_count;
+                $total = round((float) $tour->daily_price * $days, 2);
+                if ($days < 1 || $days > 365 || $total < 0 || $total > 99999999.99) {
+                    throw new \InvalidArgumentException('Invalid daily tour price or duration.');
+                }
+                $tour->duration_days = self::durationLabel($days);
+                $tour->price = $total;
+            } else {
+                $tour->day_count = null;
+            }
+
             if (blank($tour->slug) && filled($tour->title)) {
                 $baseSlug = Str::slug($tour->title);
                 $slug = $baseSlug !== '' ? $baseSlug : 'tour-' . Str::random(6);
@@ -124,7 +197,11 @@ class Tour extends Model implements HasMedia
             }
         });
 
-        static::saved(fn () => FrontendRevalidator::revalidate());
+        static::saved(function (Tour $tour): void {
+            if ($tour->is_active || $tour->wasChanged('is_active')) {
+                FrontendRevalidator::revalidate();
+            }
+        });
         static::deleted(fn () => FrontendRevalidator::revalidate());
     }
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Services\Telegram\Commands;
 
 use App\Services\Telegram\TelegramApiClient;
 use App\Services\Telegram\TelegramBotService;
@@ -50,7 +50,12 @@ class TelegramSetupCommand extends Command
             }
 
             $secret = $client->getWebhookSecret();
-            $res = $client->setWebhook($webhookUrl, $secret !== '' ? $secret : null);
+            if ($secret === '') {
+                $this->error('Configure TELEGRAM_WEBHOOK_SECRET before enabling the webhook.');
+
+                return self::FAILURE;
+            }
+            $res = $client->setWebhook($webhookUrl, $secret);
             if (($res['ok'] ?? false) === true) {
                 $this->info("Webhook успешно установлен: {$webhookUrl}");
             } else {

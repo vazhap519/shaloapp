@@ -72,6 +72,21 @@ class InquiryResource extends Resource
                             ->preload()
                             ->nullable(),
 
+                        TextInput::make('confirmation_email')
+                            ->label('Email для подтверждения заявки')
+                            ->disabled()->dehydrated(false)
+                            ->visible(fn (?Inquiry $record): bool => filled($record?->confirmation_email)),
+
+                        \Filament\Infolists\Components\TextEntry::make('changes')
+                            ->label('История статусов')
+                            ->state(fn (?Inquiry $record): array => collect($record?->status_history ?? [])
+                                ->map(fn (array $entry): string => $entry['at'].' · '.
+                                    (Inquiry::STATUS_LABELS[$entry['from']] ?? '—').' → '.
+                                    (Inquiry::STATUS_LABELS[$entry['to']] ?? '—'))->all())
+                            ->listWithLineBreaks()
+                            ->visible(fn (?Inquiry $record): bool => filled($record?->status_history))
+                            ->columnSpanFull(),
+
                         Select::make('status')
                             ->label('Статус')
                             ->required()

@@ -21,6 +21,7 @@ export default function NotFound() {
         <span>Вернуться на главную</span>
         <ArrowRightIcon className="w-4 h-4" />
       </Link>
+      <Link className="underline" href="/#tours">Посмотреть туры</Link>
     </section>
   );
 }

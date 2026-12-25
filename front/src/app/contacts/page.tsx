@@ -1,3 +1,4 @@
+import { PhotoGallery } from "@/components/PhotoGallery";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
@@ -20,7 +21,7 @@ export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
   const title = `Контакты ${settings.site_name} — туры по Грузии`;
-  const description = `Свяжитесь с командой ${settings.site_name} онлайн: телефон ${settings.contacts.phone}, WhatsApp и Telegram. Работаем по всей Грузии.`;
+  const description = `Свяжитесь с командой ${settings.site_name} онлайн: телефон ${settings.contacts.phone}, WhatsApp. Работаем по всей Грузии.`;
 
   return {
     title: formatSeoTitle(title, settings.site_name),
@@ -130,8 +131,7 @@ export default async function ContactsPage() {
                     {contacts.phone}
                   </a>
                   <span className="text-xs sm:text-sm text-on-surface-variant">
-                    Звонки и сообщения в WhatsApp, Telegram или по местному
-                    номеру
+                    Звонки и сообщения в WhatsApp или по местному номеру
                   </span>
                 </div>
 
@@ -145,15 +145,17 @@ export default async function ContactsPage() {
                     <WhatsAppIcon className="w-5 h-5" />
                     <span>WhatsApp</span>
                   </a>
-                  <a
-                    href={telegramHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#0088cc]/12 hover:bg-[#0088cc] text-[#0088cc] hover:text-white transition-all text-sm font-semibold"
-                  >
-                    <TelegramIcon className="w-5 h-5" />
-                    <span>Telegram</span>
-                  </a>
+                  {telegramHref && (
+                    <a
+                      href={telegramHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#0088cc]/12 hover:bg-[#0088cc] text-[#0088cc] hover:text-white transition-all text-sm font-semibold"
+                    >
+                      <TelegramIcon className="w-5 h-5" />
+                      <span>Telegram</span>
+                    </a>
+                  )}
                 </div>
               </div>
 
@@ -268,33 +270,16 @@ export default async function ContactsPage() {
         </section>
       )}
 
-      {/* Stitch 3-Card Hospitality Photo Strip (DYNAMIC FROM ADMIN) */}
-      {contacts.gallery.length > 0 && (
+      {contacts.gallery.some((item) => item.image) && (
         <section className="w-full py-10 bg-surface-container-low/50">
           <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {contacts.gallery.map((item, idx) => (
-                <div
-                  key={`${item.caption}-${idx}`}
-                  className="relative rounded-2xl overflow-hidden shadow-card h-64 group bg-surface-container"
-                >
-                  {item.image && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={item.image}
-                      alt={item.caption}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent flex items-end p-5">
-                    <span className="font-display text-lg text-white font-semibold">
-                      {item.caption}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <PhotoGallery
+              mode="contacts"
+              title={settings.site_name}
+              photos={contacts.gallery.flatMap((item) =>
+                item.image ? [{ src: item.image, caption: item.caption }] : [],
+              )}
+            />
           </div>
         </section>
       )}

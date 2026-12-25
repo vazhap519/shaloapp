@@ -29,6 +29,11 @@ export interface TourListItem {
   short_description: string;
   duration_days: string;
   price: number;
+  vehicle_options?: { name: string; capacity: number; rate: number }[];
+  vehicle_type?: string | null;
+  day_count?: number | null;
+  daily_price?: number | null;
+  price_type?: "person" | "group" | "vehicle";
   currency: string;
   main_image: string | null;
   thumb_image: string | null;
@@ -39,6 +44,7 @@ export interface TourListItem {
 }
 
 export interface Tour extends TourListItem {
+  available_dates?: string[];
   route_distance: string | null;
   route_elevation: string | null;
   transport_type: string | null;
@@ -215,6 +221,8 @@ export interface ContactSettings {
 export interface MessengerSettings {
   whatsapp_number: string;
   whatsapp_url: string;
+  telegram_bot_enabled?: boolean;
+  email_receipts_enabled?: boolean;
   telegram_username: string;
   telegram_url: string;
 }
@@ -235,6 +243,7 @@ export interface SiteSettings {
   site_name: string;
   site_tagline: string;
   site_logo: string | null;
+  favicon?: string | null;
   footer_description: string | null;
   hero: HeroSettings;
   home: HomeSettings;
@@ -246,12 +255,16 @@ export interface SiteSettings {
 }
 
 export interface InquiryPayload {
+  request_id?: string;
+  confirmation_email?: string;
   name: string;
   contact_info: string;
   tour_id?: number | null;
   message?: string;
   preferred_channel?: "whatsapp" | "telegram" | "phone";
   preferred_date?: string;
+  vehicle_name?: string;
+  vehicle_total?: number;
   guests_count?: number;
   website?: string;
 }

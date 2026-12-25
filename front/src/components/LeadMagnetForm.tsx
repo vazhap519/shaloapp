@@ -99,7 +99,7 @@ export function LeadMagnetForm() {
           minLength={5}
           value={contactInfo}
           onChange={(e) => setContactInfo(e.target.value)}
-          placeholder="+7 (999) 000-00-00 или @username"
+          placeholder="Номер или @username"
           className="px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-base focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/25 outline-none transition-all"
         />
       </div>
@@ -116,7 +116,7 @@ export function LeadMagnetForm() {
           type="text"
           value={wishes}
           onChange={(e) => setWishes(e.target.value)}
-          placeholder="3-5 дней, семья, горы и винодельни"
+          placeholder="3 дня в горах"
           className="px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-base focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/25 outline-none transition-all"
         />
       </div>

@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { StickyMessengers } from "@/components/StickyMessengers";
 import { MessengerProvider } from "@/context/MessengerContext";
-import { getSettings, getTours } from "@/lib/api";
+import { getSettings, getFooterTours } from "@/lib/api";
 import { SITE_URL } from "@/lib/env";
 import "./globals.css";
 
@@ -42,6 +42,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(SITE_URL),
+    icons: settings.favicon
+      ? { icon: settings.favicon, apple: settings.favicon }
+      : { icon: "/icon.svg" },
     title: {
       default: title,
       template: `%s | ${settings.site_name}`,
@@ -64,7 +67,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [settings, tours] = await Promise.all([getSettings(), getTours()]);
+  const [settings, tours] = await Promise.all([getSettings(), getFooterTours()]);
 
   const gaId = settings.analytics?.ga_measurement_id?.trim() ?? "";
   const hasValidGa = /^G-[A-Z0-9]+$/i.test(gaId);

@@ -34,6 +34,8 @@ class Inquiry extends Model
     protected $fillable = [
         'name',
         'contact_info',
+        'request_key',
+        'confirmation_email',
         'tour_id',
         'message',
         'status',
@@ -46,9 +48,22 @@ class Inquiry extends Model
 
     protected static function booted(): void
     {
+        static::updating(function (Inquiry $inquiry): void {
+            if ($inquiry->isDirty('status')) {
+                $history = $inquiry->status_history ?? [];
+                $history[] = [
+                    'from' => $inquiry->getOriginal('status'),
+                    'to' => $inquiry->status,
+                    'at' => now()->toIso8601String(),
+                ];
+                $inquiry->status_history = $history;
+            }
+        });
+
         static::updated(function (Inquiry $inquiry): void {
             if (
-                $inquiry->wasChanged('status')
+                config('services.telegram.enabled')
+                && $inquiry->wasChanged('status')
                 && filled($inquiry->telegram_chat_id)
                 && in_array(
                     $inquiry->status,
@@ -64,6 +79,7 @@ class Inquiry extends Model
     protected function casts(): array
     {
         return [
+            'status_history' => 'array',
             'guests_count' => 'integer',
         ];
     }

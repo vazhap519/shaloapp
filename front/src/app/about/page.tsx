@@ -1,3 +1,4 @@
+import { PhotoGallery } from "@/components/PhotoGallery";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqAccordion } from "@/components/FaqAccordion";
@@ -155,8 +156,12 @@ export default async function AboutPage() {
       {/* Story & Visual Bento Collage (API Data) */}
       <section className="w-full py-14 lg:py-22">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            <div className="lg:col-span-6 flex flex-col gap-6">
+          <PhotoGallery
+            mode="about"
+            title={settings.site_name}
+            photos={about.images.filter(Boolean).map((src) => ({ src }))}
+          >
+            <div className="flex flex-col gap-6">
               <div className="flex items-center gap-2.5">
                 <span className="w-8 h-[2px] bg-primary" />
                 <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-primary">
@@ -187,63 +192,6 @@ export default async function AboutPage() {
                   )}
                 </blockquote>
               )}
-            </div>
-
-            <div className="lg:col-span-6 flex flex-col gap-5">
-              {about.images.length > 0 && (
-                <div className="grid grid-cols-2 gap-4">
-                  {about.images[0] && (
-                    <div className="col-span-2 relative overflow-hidden rounded-2xl shadow-card group h-72 sm:h-80 bg-surface-container">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={about.images[0]}
-                        alt="Путешествия с GeoTours в горах Грузии"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-on-surface/75 via-transparent to-transparent" />
-                      <div className="absolute bottom-4 left-5 right-5 text-on-primary">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-primary-fixed">
-                          Казбеги • 2,170 м
-                        </span>
-                        <p className="font-display text-lg font-semibold mt-0.5">
-                          Горная свобода без спешки и суеты
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {about.images[1] && (
-                    <div className="relative overflow-hidden rounded-2xl shadow-card group h-48 bg-surface-container">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={about.images[1]}
-                        alt="Семейные грузинские застолья и вино квеври"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-on-surface/65 via-transparent to-transparent" />
-                      <span className="absolute bottom-3 left-3 text-xs font-semibold text-on-primary">
-                        Семейные застолья
-                      </span>
-                    </div>
-                  )}
-
-                  {about.images[2] && (
-                    <div className="relative overflow-hidden rounded-2xl shadow-card group h-48 bg-surface-container">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={about.images[2]}
-                        alt="Исторические дворики Старого Тбилиси"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-on-surface/65 via-transparent to-transparent" />
-                      <span className="absolute bottom-3 left-3 text-xs font-semibold text-on-primary">
-                        Старый Тбилиси
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
-
               <div className="p-4 rounded-2xl bg-surface-container flex items-center justify-between gap-4 text-on-surface">
                 <span className="text-sm font-medium">
                   Бережный эко-туризм и поддержка местных семейных виноделен
@@ -253,7 +201,7 @@ export default async function AboutPage() {
                 </span>
               </div>
             </div>
-          </div>
+          </PhotoGallery>
         </div>
       </section>
 

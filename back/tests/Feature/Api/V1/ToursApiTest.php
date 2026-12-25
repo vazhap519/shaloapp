@@ -90,6 +90,21 @@ class ToursApiTest extends TestCase
             ->assertJsonMissingPath('data.0.itinerary');
     }
 
+    public function test_footer_returns_only_four_active_links_in_catalog_order(): void
+    {
+        $this->createTour(['is_active' => false, 'sort_order' => 0]);
+        foreach ([5, 2, 3, 4, 1] as $order) {
+            $this->createTour(['sort_order' => $order, 'slug' => 'link-'.$order]);
+        }
+
+        $links = $this->getJson('/api/v1/tours?view=footer')->assertOk()->assertJsonCount(4, 'data');
+        $this->assertSame(['link-1', 'link-2', 'link-3', 'link-4'], array_column($links->json('data'), 'slug'));
+        $this->assertEqualsCanonicalizing(['slug', 'title', 'id'], array_keys($links->json('data.0')));
+        $this->getJson('/api/v1/tours')->assertJsonCount(5, 'data')->assertJsonStructure(['data' => [['price']]]);
+        Tour::where('slug', 'link-1')->firstOrFail()->update(['is_active' => false]);
+        $this->getJson('/api/v1/tours?view=footer')->assertJsonPath('data.0.slug', 'link-2');
+    }
+
     public function test_index_filters_tours_by_category(): void
     {
         $this->createTour(['title' => 'Горный Казбек', 'slug' => 'mountain-tour', 'category' => 'mountain']);
@@ -100,6 +115,36 @@ class ToursApiTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.slug', $wine->slug);
+    }
+
+    public function test_admin_can_change_tour_price_type(): void
+    {
+        $this->actingAs(\App\Models\User::factory()->create());
+        $tour = $this->createTour();
+        $editor = \Livewire\Livewire::test(\App\Filament\Resources\TourResource\Pages\EditTour::class, [
+            'record' => $tour->getRouteKey(),
+        ])->assertSet('data.price_type', 'person');
+
+        foreach (['group', 'vehicle', 'person'] as $type) {
+            $editor->set('data.price_type', $type)->call('save')->assertHasNoErrors();
+            $this->assertSame($type, $tour->refresh()->price_type);
+        }
+    }
+
+    public function test_price_types_control_totals_and_are_exposed_on_both_endpoints(): void
+    {
+        foreach (['person', 'group', 'vehicle'] as $type) {
+            $data = ['price' => 85.50];
+            if ($type !== 'person') {
+                $data['price_type'] = $type;
+            }
+            $tour = $this->createTour($data)->refresh();
+            $this->assertSame($type, $tour->price_type);
+            $this->assertSame($type === 'person' ? 256.50 : 85.50, $tour->estimatedTotal(3));
+            $this->getJson('/api/v1/tours/'.$tour->slug)->assertJsonPath('data.price_type', $type);
+        }
+        $this->getJson('/api/v1/tours')->assertJsonCount(3, 'data')
+            ->assertJsonStructure(['data' => [['price_type']]]);
     }
 
     public function test_show_returns_full_tour_payload_with_seo_and_route(): void
@@ -123,6 +168,40 @@ class ToursApiTest extends TestCase
 
         $this->getJson('/api/v1/tours/non-existent-slug')->assertStatus(404);
         $this->getJson('/api/v1/tours/archived-tour')->assertStatus(404);
+    }
+
+    public function test_large_cached_catalog_preserves_json_and_category_isolation(): void
+    {
+        $tour = $this->createTour([
+            'category' => 'mountain',
+            'short_description' => str_repeat('საქართველო ', 1500),
+        ]);
+        $first = $this->getJson('/api/v1/tours')->assertOk()
+            ->assertJsonPath('data.0.short_description', $tour->short_description);
+
+        $cached = $this->getJson('/api/v1/tours')->assertOk()
+            ->assertHeader('Content-Type', 'application/json');
+        $this->assertSame($first->getContent(), $cached->getContent());
+        $this->getJson('/api/v1/tours?category=sea')->assertExactJson(['data' => []]);
+
+        $tour->update(['is_active' => false]);
+        $this->getJson('/api/v1/tours')->assertExactJson(['data' => []]);
+    }
+
+    public function test_large_list_negotiates_gzip_without_changing_json(): void
+    {
+        if (! function_exists('gzencode')) {
+            $this->markTestSkipped('zlib is unavailable');
+        }
+
+        $this->createTour(['short_description' => str_repeat('Tour ', 4000)]);
+        $compressed = $this->getJson('/api/v1/tours', ['Accept-Encoding' => 'br, gzip'])
+            ->assertOk()->assertHeader('Content-Encoding', 'gzip');
+        $this->assertStringContainsString('Accept-Encoding', $compressed->headers->get('Vary'));
+
+        $plain = $this->getJson('/api/v1/tours', ['Accept-Encoding' => 'gzip;q=0'])
+            ->assertOk()->assertHeaderMissing('Content-Encoding');
+        $this->assertSame($plain->getContent(), gzdecode($compressed->getContent()));
     }
 
     public function test_updating_tour_invalidates_api_cache(): void

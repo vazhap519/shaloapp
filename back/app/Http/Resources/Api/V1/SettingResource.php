@@ -75,11 +75,14 @@ class SettingResource extends JsonResource
                 'caption' => (string) ($item['caption'] ?? ''),
                 'image' => MediaUrlResolver::resolve(isset($item['image']) ? (string) $item['image'] : null),
             ])
+            ->filter(fn (array $item): bool => filled($item['image']))
+            ->values()
             ->all();
 
         return [
             'site_name' => $this->site_name,
             'site_tagline' => $this->site_tagline,
+            'favicon' => MediaUrlResolver::fromModelSingle($this->resource, 'favicon', ''),
             'site_logo' => MediaUrlResolver::fromModelSingle($this->resource, 'site_logo', 'webp', $this->site_logo),
             'footer_description' => $this->footer_description,
             'hero' => [
@@ -132,6 +135,8 @@ class SettingResource extends JsonResource
             'messengers' => [
                 'whatsapp_number' => $this->whatsapp_number,
                 'whatsapp_url' => $this->whatsapp_url,
+                'email_receipts_enabled' => config('mail.default') === 'smtp' && config('mail.receipts'),
+                'telegram_bot_enabled' => (bool) config('services.telegram.enabled'),
                 'telegram_username' => $this->telegram_username,
                 'telegram_url' => $this->telegram_url,
             ],
