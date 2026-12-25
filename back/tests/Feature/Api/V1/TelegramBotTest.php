@@ -570,6 +570,26 @@ class TelegramBotTest extends TestCase
         });
     }
 
+    public function test_tour_gallery_can_reach_photos_beyond_the_first_album(): void
+    {
+        $this->createSetting();
+        $tour = $this->createTour();
+        $tour->update(['gallery' => array_map(fn ($i) => "https://cdn.example.com/tours/gallery-{$i}.webp", range(1, 12))]);
+        foreach (['', ':10'] as $i => $suffix) {
+            $this->postWebhook([
+                'update_id' => 700 + $i,
+                'callback_query' => [
+                    'id' => 'cb-album-'.$i,
+                    'from' => ['id' => 444555, 'first_name' => 'Мария'],
+                    'message' => ['message_id' => 700 + $i, 'chat' => ['id' => 444555, 'type' => 'private']],
+                    'data' => "tour:gallery:{$tour->id}{$suffix}",
+                ],
+            ])->assertStatus(200);
+        }
+        Http::assertSent(fn (HttpClientRequest $req) => str_contains(json_encode($req->data()), "tour:gallery:{$tour->id}:10"));
+        Http::assertSent(fn (HttpClientRequest $req) => str_contains(json_encode($req->data()), 'gallery-12.webp'));
+    }
+
     public function test_blog_menu_and_article_view_in_bot(): void
     {
         $this->createSetting();

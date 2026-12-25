@@ -224,8 +224,8 @@ final class TelegramBotService
         }
 
         if (str_starts_with($data, 'tour:gallery:')) {
-            $tourId = (int) substr($data, strlen('tour:gallery:'));
-            $this->sendTourGallery($chatId, $tourId);
+            $parts = explode(':', $data);
+            $this->sendTourGallery($chatId, (int) $parts[2], max(0, (int) ($parts[3] ?? 0)));
             return;
         }
 
@@ -732,7 +732,7 @@ final class TelegramBotService
         ]);
     }
 
-    private function sendTourGallery(string $chatId, int $tourId): void
+    private function sendTourGallery(string $chatId, int $tourId, int $offset): void
     {
         $tour = Tour::query()->active()->find($tourId);
         if ($tour === null) {
@@ -743,7 +743,7 @@ final class TelegramBotService
         }
 
         $mediaItems = [];
-        $galleryMedia = $tour->getMedia('gallery')->take(6);
+        $galleryMedia = $tour->getMedia('gallery');
         foreach ($galleryMedia as $index => $media) {
             $localPath = $media->hasGeneratedConversion('webp') ? $media->getPath('webp') : $media->getPath();
             $url = $media->hasGeneratedConversion('webp') ? $media->getUrl('webp') : $media->getUrl();
@@ -755,7 +755,7 @@ final class TelegramBotService
         }
 
         if ($mediaItems === [] && is_array($tour->gallery)) {
-            foreach (array_slice($tour->gallery, 0, 6) as $index => $rawPath) {
+            foreach ($tour->gallery as $index => $rawPath) {
                 if (! is_string($rawPath) || trim($rawPath) === '') {
                     continue;
                 }
@@ -767,7 +767,9 @@ final class TelegramBotService
             }
         }
 
-        $sent = $mediaItems !== [] ? $this->client->sendMediaGroup($chatId, $mediaItems) : null;
+        $page = array_slice($mediaItems, $offset, 10);
+        $next = $offset + count($page);
+        $sent = $page !== [] ? $this->client->sendMediaGroup($chatId, $page) : null;
 
         if ($sent === null) {
             $this->client->sendMessage(
@@ -791,6 +793,10 @@ final class TelegramBotService
             'Понравился маршрут «<b>' . $this->escape((string) $tour->title) . '</b>»? Вы можете сразу оставить заявку:',
             [
                 'inline_keyboard' => [
+                    ...($next < count($mediaItems) ? [[[
+                        'text' => '📸 Ещё фото · осталось '.(count($mediaItems) - $next),
+                        'callback_data' => "tour:gallery:{$tour->id}:{$next}",
+                    ]]] : []),
                     [['text' => '✅ Забронировать этот тур', 'callback_data' => "book:tour:{$tour->id}"]],
                     [
                         ['text' => '⬅️ Назад к туру', 'callback_data' => "tour:show:{$tour->id}"],

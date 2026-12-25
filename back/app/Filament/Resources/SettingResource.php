@@ -157,7 +157,8 @@ class SettingResource extends Resource
                                 TextInput::make('about_quote_author')
                                     ->label('Автор цитаты'),
                                 WebpUpload::make('about_images')
-                                    ->label('Фотографии для коллажа «О нас» (авто WebP)')
+                                    ->label('Фотографии для галереи «О нас» (авто WebP)')
+                                    ->helperText('На странице появятся все фотографии. Первая станет обложкой галереи.')
                                     ->collection('about_images')
                                     ->conversion('webp')
                                     ->image()
