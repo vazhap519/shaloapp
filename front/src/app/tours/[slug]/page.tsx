@@ -17,9 +17,12 @@ import { ItineraryAccordion } from "@/components/ItineraryAccordion";
 import { ShareTourButton } from "@/components/ShareTourButton";
 import { TourCard } from "@/components/TourCard";
 import { TourGallery } from "@/components/TourGallery";
+import { VideoSection } from "@/components/VideoSection";
+import { getEmbedVideoUrl } from "@/lib/video";
 import { TourVideoPlayer } from "@/components/TourVideoPlayer";
 import { TourMessengerBridge } from "@/context/MessengerContext";
 import {
+  getVideos,
   getFaqs,
   getReviews,
   getSettings,
@@ -126,10 +129,17 @@ export default async function TourDetailPage({ params }: TourPageProps) {
     notFound();
   }
 
-  const [tourFaqs, tourReviews] = await Promise.all([
+  const [tourFaqs, tourReviews, videos] = await Promise.all([
     getFaqs({ page: "tours", tourId: tour.id }),
     getReviews(tour.id),
+    getVideos(tour.id),
   ]);
+
+  const primaryVideo = tour.video_file_url || getEmbedVideoUrl(tour.video_url) || tour.video_url;
+  const relatedVideos = videos.filter((video) => {
+    const source = video.video_file_url || getEmbedVideoUrl(video.video_url) || video.video_url;
+    return video.tour_id === tour.id && source && source !== primaryVideo;
+  });
 
   const relatedTours = allTours
     .filter((candidate) => candidate.slug !== tour.slug)
@@ -568,6 +578,8 @@ export default async function TourDetailPage({ params }: TourPageProps) {
               videoFileUrl={tour.video_file_url}
               poster={tour.main_image}
             />
+
+            <VideoSection videos={relatedVideos} mode="tour" />
 
             {/* Included / Excluded */}
             {(tour.included.length > 0 || tour.excluded.length > 0) && (

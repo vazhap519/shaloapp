@@ -47,6 +47,7 @@ class VideoResource extends Resource
         return $schema
             ->components([
                 Section::make('Видео из путешествий')
+                    ->description('Включите «Отображать на сайте». Видео появится на главной странице и в меню «Видео». Если выбрать тур, ролик появится и на странице этого тура.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('title')
@@ -72,7 +73,7 @@ class VideoResource extends Resource
                             ->url()
                             ->maxLength(255)
                             ->placeholder('https://www.youtube.com/watch?v=...')
-                            ->helperText('Укажите ссылку на YouTube/Vimeo ИЛИ загрузите MP4/WebM файл ниже.')
+                            ->helperText('Вставьте ссылку YouTube, Shorts или Vimeo. Для YouTube обложка подставится автоматически. Если загружен файл, он имеет приоритет.')
                             ->columnSpanFull(),
 
                         SpatieMediaLibraryFileUpload::make('video_file')

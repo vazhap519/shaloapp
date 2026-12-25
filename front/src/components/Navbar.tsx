@@ -27,6 +27,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { label: "Главная", href: "/" },
   { label: "Все туры", href: "/#tours" },
+  { label: "Видео", href: "/videos" },
   { label: "Блог", href: "/blog" },
   { label: "О нас", href: "/about" },
   { label: "Контакты", href: "/contacts" },
@@ -64,7 +65,7 @@ export function Navbar({ settings }: NavbarProps) {
 
         <nav
           aria-label="Основная навигация"
-          className="hidden lg:flex whitespace-nowrap items-center gap-4 xl:gap-8"
+          className="hidden lg:flex whitespace-nowrap items-center gap-4 xl:gap-5"
         >
           {NAV_ITEMS.map((item) => {
             const isActive =
