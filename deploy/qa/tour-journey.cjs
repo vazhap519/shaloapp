@@ -132,7 +132,10 @@ const baseURL = "http://127.0.0.1:3101";
           ["WhatsApp", "wa.me", "text"],
           ["Telegram", "t.me", "url"],
           ["Facebook", "www.facebook.com", "u"],
-          ["VK", "vk.com", "url"],
+          ["ВКонтакте", "vk.com", "url"],
+          ["Одноклассники", "connect.ok.ru", "url"],
+          ["Viber", "forward", "text"],
+          ["X (Twitter)", "twitter.com", "url"],
         ]) {
           const link = new URL(
             await share
@@ -141,7 +144,8 @@ const baseURL = "http://127.0.0.1:3101";
           );
           assert.equal(link.hostname, host);
           assert.ok(
-            link.searchParams.get(param).endsWith(baseURL + "/tours/test0"),
+            link.searchParams.get(param)?.endsWith(baseURL + "/tours/test0"),
+            name + " unexpected share URL: " + link.href,
           );
         }
         await page.keyboard.press("Escape");
@@ -257,7 +261,7 @@ const baseURL = "http://127.0.0.1:3101";
         console.log(
           width,
           page.url(),
-          e.message.slice(0, 280),
+          e.stack || e.message,
           errors.slice(0, 2),
         );
         await shot("error");
