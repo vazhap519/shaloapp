@@ -291,7 +291,9 @@ class TourResource extends Resource
                             ->image(),
 
                         TextInput::make('map_embed_url')
-                            ->label('Ссылка на маршрут в картах')
+                            ->label('Google Maps — маршрут или интерактивная карта')
+                            ->helperText('Обычная ссылка открывает маршрут в Google Maps. Для интерактивной карты вставьте URL из атрибута src кода iframe (https://www.google.com/maps/embed?...).')
+                            ->placeholder('https://www.google.com/maps/embed?...')
                             ->url()->maxLength(2048),
 
                         TextInput::make('video_url')

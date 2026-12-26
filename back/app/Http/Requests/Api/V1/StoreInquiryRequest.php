@@ -27,7 +27,7 @@ class StoreInquiryRequest extends FormRequest
             'preferred_date' => ['nullable', 'string', 'max:64'],
             'vehicle_name' => ['nullable', 'string', 'max:60', 'required_with:vehicle_total'],
             'vehicle_total' => ['nullable', 'numeric', 'required_with:vehicle_name'],
-            'guests_count' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'guests_count' => ['nullable', 'integer', 'min:1', 'max:8'],
             'website' => ['nullable', 'string', 'max:0'],
         ];
     }
@@ -59,7 +59,7 @@ class StoreInquiryRequest extends FormRequest
             'contact_info.min' => 'Контактные данные слишком короткие.',
             'tour_id.exists' => 'Выбранный тур не найден.',
             'guests_count.min' => 'Минимум 1 участник.',
-            'guests_count.max' => 'Максимум 50 участников.',
+            'guests_count.max' => 'Максимум 8 участников.',
             'website.max' => 'Подозрительная активность.',
         ];
     }

@@ -40,6 +40,7 @@ if (apiUrl) {
 }
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Keep compression enabled when Next.js runs without the Compose proxy.
   compress: process.env.NGINX_COMPRESSION !== "1",
   staticPageGenerationTimeout: 180,
@@ -51,6 +52,9 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     unoptimized: process.env.NODE_ENV !== "production",
     remotePatterns,
+  },
+  async redirects() {
+    return [{ source: "/tours", destination: "/#tours", permanent: true }];
   },
   async headers() {
     return [

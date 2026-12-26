@@ -6,10 +6,21 @@ services:
     environment:
       SITE_HOST: ${SITE_HOST:?Set SITE_HOST}
     volumes:
+      - type: bind
+        source: ./deploy/vps/00-shalo-security.conf
+        target: /etc/nginx/conf.d/00-shalo-security.conf
+        read_only: true
+        bind:
+          create_host_path: false
       - ./deploy/vps/default.conf.template:/etc/nginx/templates/site.conf.template:ro
       - ./deploy/vps/empty.conf:/etc/nginx/conf.d/default.conf:ro
       - ./deploy/vps/static:/srv/filament:ro
   edge:
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
     image: caddy:2-alpine
     restart: unless-stopped
     environment:

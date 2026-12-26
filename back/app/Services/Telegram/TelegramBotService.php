@@ -257,7 +257,7 @@ final class TelegramBotService
         }
 
         if (str_starts_with($data, 'book:guests:') && $session->step === TelegramBotSession::STEP_BOOKING_GUESTS) {
-            $guests = max(1, min(20, (int) substr($data, strlen('book:guests:'))));
+            $guests = max(1, min(8, (int) substr($data, strlen('book:guests:'))));
             $this->handleWizardGuests($session, $guests);
             return;
         }
@@ -1094,7 +1094,7 @@ final class TelegramBotService
 
         $this->client->sendMessage(
             $session->chat_id,
-            "{$header}\n\nСколько человек поедет? Выберите кнопку или напишите число от 1 до 20:",
+            "{$header}\n\nСколько человек поедет? Выберите кнопку или напишите число от 1 до 8:",
             [
                 'inline_keyboard' => [
                     [
@@ -1102,7 +1102,13 @@ final class TelegramBotService
                         ['text' => '2', 'callback_data' => 'book:guests:2'],
                         ['text' => '3', 'callback_data' => 'book:guests:3'],
                         ['text' => '4', 'callback_data' => 'book:guests:4'],
-                        ['text' => '5+', 'callback_data' => 'book:guests:5'],
+
+                    ],
+                    [
+                        ['text' => '5', 'callback_data' => 'book:guests:5'],
+                        ['text' => '6', 'callback_data' => 'book:guests:6'],
+                        ['text' => '7', 'callback_data' => 'book:guests:7'],
+                        ['text' => '8', 'callback_data' => 'book:guests:8'],
                     ],
                     [['text' => '❌ Отмена', 'callback_data' => 'book:cancel']],
                 ],
@@ -1112,15 +1118,15 @@ final class TelegramBotService
 
     private function handleWizardGuestsText(TelegramBotSession $session, string $text): void
     {
-        $digits = preg_replace('/\D+/', '', $text);
-        if ($digits === null || $digits === '') {
-            $this->client->sendMessage($session->chat_id, 'Пожалуйста, укажите количество участников числом от 1 до 20 (или выберите кнопку выше).');
+        $digits = trim($text);
+        if (! ctype_digit($digits)) {
+            $this->client->sendMessage($session->chat_id, 'Пожалуйста, укажите количество участников числом от 1 до 8 (или выберите кнопку выше).');
             return;
         }
 
         $count = (int) $digits;
-        if ($count < 1 || $count > 20) {
-            $this->client->sendMessage($session->chat_id, 'Количество участников должно быть от 1 до 20.');
+        if ($count < 1 || $count > 8) {
+            $this->client->sendMessage($session->chat_id, 'Количество участников должно быть от 1 до 8.');
             return;
         }
 
@@ -1130,7 +1136,7 @@ final class TelegramBotService
     private function handleWizardGuests(TelegramBotSession $session, int $guests): void
     {
         $payload = is_array($session->payload) ? $session->payload : [];
-        $payload['guests_count'] = max(1, min(20, $guests));
+        $payload['guests_count'] = max(1, min(8, $guests));
         $session->setStep(TelegramBotSession::STEP_BOOKING_NAME, $payload);
 
         $keyboard = [];
@@ -1225,6 +1231,11 @@ final class TelegramBotService
         $name = trim((string) ($payload['name'] ?? $session->first_name ?? 'Гость Telegram'));
         $contact = trim((string) ($payload['contact_info'] ?? ($session->username ? '@' . ltrim($session->username, '@') : $session->chat_id)));
         $guests = (int) ($payload['guests_count'] ?? 2);
+        if ($guests < 1 || $guests > 8) {
+            $session->setStep(TelegramBotSession::STEP_BOOKING_GUESTS, $payload);
+            $this->client->sendMessage($session->chat_id, 'Пожалуйста, укажите количество участников от 1 до 8.');
+            return;
+        }
         $preferredDate = trim((string) ($payload['preferred_date'] ?? ''));
 
         $comment = $commentText !== null ? trim($commentText) : '';

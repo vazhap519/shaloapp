@@ -4,7 +4,7 @@ import { formatPrice, priceUnit, bookingTotal } from "@/lib/price";
 import Link from "next/link";
 import { useMessengerContext } from "@/context/MessengerContext";
 import { SITE_URL } from "@/lib/env";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   CheckCircleIcon,
   ShieldCheckIcon,
@@ -28,7 +28,8 @@ export function BookingForm({
   fallbackGuide,
 }: BookingFormProps) {
   const vehicles = tour.vehicle_options ?? [];
-  const maxGuests = vehicles.length ? Math.max(...vehicles.map(v => v.capacity)) : 20;
+  const maxGuests = Math.max(1, Math.min(8, vehicles.length ? Math.max(...vehicles.map(v => v.capacity)) : 8));
+  const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [guestsCount, setGuestsCount] = useState(Math.min(2, maxGuests));
   const [choice, setChoice] = useState("");
   const available = vehicles.filter(v => v.capacity >= guestsCount);
@@ -165,7 +166,7 @@ export function BookingForm({
                 (checked ? "border-primary bg-primary/5 " : "border-outline/30 ") +
                 (full ? "opacity-60" : "cursor-pointer")}>
                 <input type="radio" name="vehicle" className="accent-primary" checked={checked}
-                  disabled={full} onChange={() => setChoice(v.name)} />
+                  disabled={!hydrated || full} onChange={() => setChoice(v.name)} />
                 <span className="min-w-0 flex-1 break-words">
                   <strong>{v.name}</strong> · до {v.capacity} чел.
                   <span className="block">{full ? "Недостаточно мест" : formatPrice(v.rate) + " " + tour.currency + " в день"}</span>
@@ -229,7 +230,7 @@ export function BookingForm({
               <button
                 type="button"
                 aria-label="Уменьшить количество участников"
-                disabled={guestsCount <= 1}
+                disabled={!hydrated || guestsCount <= 1}
                 onClick={() => setGuestsCount((prev) => Math.max(1, prev - 1))}
                 className="w-10 h-10 rounded-lg bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold hover:bg-surface-container shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
@@ -241,7 +242,7 @@ export function BookingForm({
               <button
                 type="button"
                 aria-label="Увеличить количество участников"
-                disabled={guestsCount >= maxGuests}
+                disabled={!hydrated || guestsCount >= maxGuests}
                 onClick={() => setGuestsCount((prev) => Math.min(maxGuests, prev + 1))}
                 className="w-10 h-10 rounded-lg bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold hover:bg-surface-container shadow-sm active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
@@ -332,7 +333,7 @@ export function BookingForm({
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={!hydrated || submitting}
           className="w-full py-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-sm font-bold transition-all transform hover:-translate-y-0.5 shadow-md disabled:opacity-60 cursor-pointer"
         >
           {submitting ? "Отправляем заявку..." : "Забронировать тур онлайн"}

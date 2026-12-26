@@ -21,6 +21,15 @@ class TourController extends Controller
     public function index(Request $request): JsonResponse|Response
     {
         $category = $request->query('category');
+
+        if (is_string($category) && $category !== '' &&
+            ! in_array($category, ['all', 'wine', 'mountain', 'oneday', 'multiday'], true)) {
+            return response()->json(['data' => []]);
+        }
+
+        if ($category !== null && ! is_string($category)) {
+            return response()->json(['data' => []]);
+        }
         $normalizedCategory = is_string($category) && $category !== '' && $category !== 'all' ? $category : 'all';
         $hostKey = md5($request->getSchemeAndHttpHost());
 

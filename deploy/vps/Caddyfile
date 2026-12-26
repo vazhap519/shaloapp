@@ -1,5 +1,8 @@
 {$SITE_HOST} {
-    reverse_proxy nginx:80
+    header Strict-Transport-Security "max-age=86400"
+    reverse_proxy nginx:80 {
+        header_up X-Shalo-External 1
+    }
 }
 
 www.{$SITE_HOST} {

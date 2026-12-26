@@ -14,7 +14,7 @@ import {
   XCircleIcon,
 } from "@/components/Icons";
 import { ItineraryAccordion } from "@/components/ItineraryAccordion";
-import { ShareTourButton } from "@/components/ShareTourButton";
+import { ShareTourButton, TourShareBar } from "@/components/ShareTourButton";
 import { TourCard } from "@/components/TourCard";
 import { TourGallery } from "@/components/TourGallery";
 import { VideoSection } from "@/components/VideoSection";
@@ -474,6 +474,8 @@ export default async function TourDetailPage({ params }: TourPageProps) {
         gallery={tour.gallery}
       />
 
+      <TourShareBar title={tour.title} slug={tour.slug} />
+
       {/* Split 2-Column Content */}
       <div className="w-full max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12 pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -483,6 +485,16 @@ export default async function TourDetailPage({ params }: TourPageProps) {
               tour.map_embed_url?.startsWith("https://")) && (
               <section className="grid gap-3">
                 <h2 className="text-xl font-bold">Карта маршрута</h2>
+                {tour.map_embed_url && /^https:\/\/www\.google\.com\/maps\/embed(?:\/v1\/[a-z]+)?\?/.test(tour.map_embed_url) && (
+                  <iframe
+                    src={tour.map_embed_url}
+                    title={`Карта маршрута — ${tour.title}`}
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    className="w-full h-[300px] sm:h-[400px] rounded-xl border-0"
+                  />
+                )}
                 {tour.route_map_image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -499,7 +511,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                     rel="noopener noreferrer"
                     target="_blank"
                   >
-                    Открыть карту
+                    Открыть маршрут в Google Maps
                   </a>
                 )}
               </section>

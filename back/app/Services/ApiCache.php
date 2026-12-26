@@ -91,6 +91,6 @@ final class ApiCache
 
     public static function flush(): void
     {
-        Cache::forever(self::VERSION_KEY, self::version() + 1);
+        Cache::forever(self::VERSION_KEY, random_int(2, PHP_INT_MAX));
     }
 }
