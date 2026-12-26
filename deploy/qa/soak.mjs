@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { request, Agent } from 'node:http';
 
-const paths = ['tours', 'posts', 'tours?category=group1', 'posts?category=group1'];
+const paths = ['tours', 'posts', 'tours?category=wine', 'posts?category=group1'];
 const agent = new Agent({keepAlive:true,maxSockets:200});
 const digest = body => createHash('sha256').update(body).digest('hex');
 
@@ -57,7 +57,7 @@ async function client(id) {
         const {bytes,gzip}=await get(paths[k]);
         if (!hashes[k]) {
           const rows=JSON.parse(gzip?gunzipSync(bytes):bytes).data;
-          assert.equal(rows.length,k<2?2000:200);
+          assert.equal(rows.length,[2000,2000,500,200][k]);
           hashes[k]=digest(bytes);
         }
         assert.equal(digest(bytes),hashes[k]);

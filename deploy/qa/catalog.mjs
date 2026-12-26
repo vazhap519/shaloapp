@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { request, Agent } from 'node:http';
 
-const paths = ['tours', 'posts', 'tours?category=group1', 'posts?category=group1'];
+const paths = ['tours', 'posts', 'tours?category=wine', 'posts?category=group1'];
 const agent = new Agent({keepAlive:true,maxSockets:200});
 const digest = body => createHash('sha256').update(body).digest('hex');
 
@@ -31,8 +31,8 @@ for (const path of paths) {
   const {bytes,gzip} = await get(path);
   const body = gzip ? gunzipSync(bytes) : bytes;
   const rows = JSON.parse(body).data;
-  assert.equal(rows.length,path.includes('?') ? 200 : 2000);
-  if (path.includes('?')) assert.ok(rows.every(row => row.category==='group1'));
+  assert.equal(rows.length,path==='tours?category=wine' ? 500 : path.includes('?') ? 200 : 2000);
+  if (path.includes('?')) assert.ok(rows.every(row => row.category===new URLSearchParams(path.split('?')[1]).get('category')));
   hashes.push(digest(bytes));
   console.log('CATALOG',path,rows.length,bytes.length,Math.round(performance.now()-start),digest(body));
 }

@@ -8,7 +8,7 @@ BEGIN
 END $$;
 
 INSERT INTO tours (title,slug,category,short_description,full_description,duration_days,price,is_active,sort_order,updated_at)
-SELECT 'Tour ' || i, 'tour-' || i, 'group' || (i % 10), repeat('Trip ',24),
+SELECT 'Tour ' || i, 'tour-' || i, (ARRAY['wine','mountain','oneday','multiday'])[1 + (i % 4)], repeat('Trip ',24),
        repeat('Itinerary ',150), '3', 100 + i % 400, i <= 2000, i, '2026-01-01'
 FROM generate_series(1,50000) i;
 

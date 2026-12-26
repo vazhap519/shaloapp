@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { request, Agent } from 'node:http';
 
-const paths = ['tours', 'posts', 'tours?category=group1', 'posts?category=group1'];
+const paths = ['tours', 'posts', 'tours?category=wine', 'posts?category=group1'];
 paths.push('/privacy','/terms');
 const pageStats = new Map();
 let pages=0, pageBytes=0;
@@ -56,7 +56,7 @@ async function client(id) {
         pages++;
       } else if (!hashes[k]) {
         const rows=JSON.parse(gzip?gunzipSync(bytes):bytes).data;
-        assert.equal(rows.length,k<2?2000:200);
+        assert.equal(rows.length,[2000,2000,500,200][k]);
         hashes[k]=digest(bytes);
       }
       if (k<4) assert.equal(digest(bytes),hashes[k]);
