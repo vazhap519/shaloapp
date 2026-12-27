@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [improvement/full-audit]
-    paths:
-      - .github/workflows/publish-images.yml
 
 permissions:
   contents: read
