@@ -257,8 +257,13 @@ final class TelegramBotService
         }
 
         if (str_starts_with($data, 'book:guests:') && $session->step === TelegramBotSession::STEP_BOOKING_GUESTS) {
-            $guests = max(1, min(8, (int) substr($data, strlen('book:guests:'))));
+            $guests = (int) substr($data, strlen('book:guests:'));
             $this->handleWizardGuests($session, $guests);
+            return;
+        }
+
+        if (str_starts_with($data, 'book:vehicle:') && $session->step === TelegramBotSession::STEP_BOOKING_VEHICLE) {
+            $this->handleWizardVehicle($session, substr($data, strlen('book:vehicle:')));
             return;
         }
 
@@ -1071,6 +1076,7 @@ final class TelegramBotService
         match ($session->step) {
             TelegramBotSession::STEP_BOOKING_DATE => $this->handleWizardDate($session, $text),
             TelegramBotSession::STEP_BOOKING_GUESTS => $this->handleWizardGuestsText($session, $text),
+            TelegramBotSession::STEP_BOOKING_VEHICLE => $this->client->sendMessage($session->chat_id, 'Выберите автомобиль кнопкой выше.'),
             TelegramBotSession::STEP_BOOKING_NAME => $this->handleWizardName($session, $text),
             TelegramBotSession::STEP_BOOKING_CONTACT => $this->handleWizardContact($session, $text),
             TelegramBotSession::STEP_BOOKING_COMMENT => $this->completeBookingWizard($session, $text),
@@ -1136,7 +1142,72 @@ final class TelegramBotService
     private function handleWizardGuests(TelegramBotSession $session, int $guests): void
     {
         $payload = is_array($session->payload) ? $session->payload : [];
-        $payload['guests_count'] = max(1, min(8, $guests));
+        $tour = isset($payload['tour_id']) ? Tour::query()->active()->find($payload['tour_id']) : null;
+        if (isset($payload['tour_id']) && ! $tour) {
+            $session->reset();
+            $this->client->sendMessage($session->chat_id, 'Тур больше недоступен. Выберите другой тур.');
+            return;
+        }
+        $maxGuests = $tour?->vehicle_options
+            ? min(8, (int) collect($tour->vehicle_options)->max('capacity'))
+            : ($tour?->vehicle_type === 'Седан' ? 4 : 8);
+        if ($guests < 1 || $guests > $maxGuests) {
+            $this->client->sendMessage($session->chat_id, "Допустимое количество участников: от 1 до {$maxGuests}.");
+            return;
+        }
+        $payload['guests_count'] = $guests;
+        unset($payload['vehicle_name'], $payload['vehicle_total']);
+        if ($tour?->vehicle_options) {
+            $this->showWizardVehicles($session, $tour, $payload);
+            return;
+        }
+        $this->promptWizardName($session, $payload);
+    }
+
+    private function showWizardVehicles(TelegramBotSession $session, Tour $tour, array $payload): void
+    {
+        $keyboard = [];
+        $choices = [];
+        foreach ($tour->vehicle_options as $option) {
+            if ((int) $option['capacity'] < (int) $payload['guests_count']) {
+                continue;
+            }
+            $total = round((float) $option['rate'] * (int) $tour->day_count, 2);
+            $key = substr(hash('sha256', json_encode([$tour->id, $option['name'], $total, $option['capacity']], JSON_THROW_ON_ERROR)), 0, 24);
+            $choices[$key] = ['name' => $option['name'], 'total' => $total];
+            $keyboard[] = [['text' => $option['name'] . ' · ' . $tour->currency . $total, 'callback_data' => 'book:vehicle:' . $key]];
+        }
+        $keyboard[] = [['text' => '❌ Отмена', 'callback_data' => 'book:cancel']];
+        $payload['vehicle_choices'] = $choices;
+        $session->setStep(TelegramBotSession::STEP_BOOKING_VEHICLE, $payload);
+        $this->client->sendMessage($session->chat_id, $choices ? 'Выберите автомобиль. Указана стоимость за весь тур:' : 'Нет подходящего автомобиля. Начните бронирование заново.', ['inline_keyboard' => $keyboard]);
+    }
+
+    private function handleWizardVehicle(TelegramBotSession $session, string $key): void
+    {
+        $payload = is_array($session->payload) ? $session->payload : [];
+        $tour = Tour::query()->active()->find($payload['tour_id'] ?? null);
+        if (! $tour) {
+            $session->reset();
+            $this->client->sendMessage($session->chat_id, 'Тур больше недоступен.');
+            return;
+        }
+        $choice = $payload['vehicle_choices'][$key] ?? null;
+        foreach ($tour->vehicle_options ?? [] as $option) {
+            $total = round((float) $option['rate'] * (int) $tour->day_count, 2);
+            if ($choice && $option['name'] === $choice['name'] && $total === (float) $choice['total'] && (int) $option['capacity'] >= (int) $payload['guests_count']) {
+                $payload['vehicle_name'] = $option['name'];
+                $payload['vehicle_total'] = $total;
+                unset($payload['vehicle_choices']);
+                $this->promptWizardName($session, $payload);
+                return;
+            }
+        }
+        $this->showWizardVehicles($session, $tour, $payload);
+    }
+
+    private function promptWizardName(TelegramBotSession $session, array $payload): void
+    {
         $session->setStep(TelegramBotSession::STEP_BOOKING_NAME, $payload);
 
         $keyboard = [];
@@ -1230,8 +1301,16 @@ final class TelegramBotService
 
         $name = trim((string) ($payload['name'] ?? $session->first_name ?? 'Гость Telegram'));
         $contact = trim((string) ($payload['contact_info'] ?? ($session->username ? '@' . ltrim($session->username, '@') : $session->chat_id)));
+        if ($tourId !== null && $tour === null) {
+            $session->reset();
+            $this->client->sendMessage($session->chat_id, 'Тур больше недоступен. Выберите другой тур.');
+            return;
+        }
         $guests = (int) ($payload['guests_count'] ?? 2);
-        if ($guests < 1 || $guests > 8) {
+        $maxGuests = $tour?->vehicle_options
+            ? min(8, (int) collect($tour->vehicle_options)->max('capacity'))
+            : ($tour?->vehicle_type === 'Седан' ? 4 : 8);
+        if ($guests < 1 || $guests > $maxGuests) {
             $session->setStep(TelegramBotSession::STEP_BOOKING_GUESTS, $payload);
             $this->client->sendMessage($session->chat_id, 'Пожалуйста, укажите количество участников от 1 до 8.');
             return;
@@ -1243,7 +1322,22 @@ final class TelegramBotService
             ? '[Telegram Bot] ' . $comment
             : '[Telegram Bot] Заявка оформлена через Telegram-бота';
 
-        $inquiry = $this->inquiryService->create([
+        $vehicle = [];
+        if ($tour?->vehicle_options) {
+            foreach ($tour->vehicle_options as $option) {
+                $total = round((float) $option['rate'] * (int) $tour->day_count, 2);
+                if ($option['name'] === ($payload['vehicle_name'] ?? null) && $total === (float) ($payload['vehicle_total'] ?? -1) && (int) $option['capacity'] >= $guests) {
+                    $vehicle = ['vehicle_name' => $option['name'], 'vehicle_total' => $total];
+                    break;
+                }
+            }
+            if (! $vehicle) {
+                $this->showWizardVehicles($session, $tour, $payload);
+                return;
+            }
+        }
+        try {
+            $inquiry = $this->inquiryService->create([
             'name' => $name,
             'contact_info' => $contact,
             'tour_id' => $tour?->id,
@@ -1253,7 +1347,11 @@ final class TelegramBotService
             'telegram_chat_id' => $session->chat_id,
             'source' => Inquiry::SOURCE_TELEGRAM,
             'message' => $messageText,
-        ]);
+            ] + $vehicle);
+        } catch (\Illuminate\Validation\ValidationException $exception) {
+            $this->client->sendMessage($session->chat_id, 'Не удалось оформить заявку. Проверьте параметры и начните бронирование заново.', ['inline_keyboard' => [[['text' => '❌ Отмена', 'callback_data' => 'book:cancel']]]]);
+            return;
+        }
 
         $session->reset();
 
@@ -1264,9 +1362,12 @@ final class TelegramBotService
             "👥 <b>Гостей:</b> {$guests}",
         ];
 
-        if ($tour !== null && ! $tour->vehicle_options && (float) $tour->price > 0) {
-            $total = $tour->estimatedTotal((int) $guests);
-            $currency = $this->escape((string) ($tour->currency ?: '₾'));
+        if ($inquiry->vehicle_name) {
+            $receiptLines[] = '🚗 <b>Автомобиль:</b> ' . $this->escape($inquiry->vehicle_name);
+        }
+        if ($inquiry->total_price !== null) {
+            $currency = $this->escape((string) ($inquiry->currency ?: '₾'));
+            $total = $inquiry->total_price;
             $receiptLines[] = "💰 <b>Ориентировочно итого:</b> ~{$currency}{$total}";
         }
 

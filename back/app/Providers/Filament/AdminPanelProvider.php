@@ -27,7 +27,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->brandName('GeoTours Admin')
+            ->brandName('ShaloTours Admin')
             ->login()
             ->profile()
             ->multiFactorAuthentication([

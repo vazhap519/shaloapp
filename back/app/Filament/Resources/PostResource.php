@@ -80,7 +80,7 @@ class PostResource extends Resource
                         TextInput::make('author_name')
                             ->label('Автор (гид / редакция)')
                             ->maxLength(120)
-                            ->default('Редакция GeoTours'),
+                            ->default('Редакция ShaloTours'),
 
                         TextInput::make('reading_time_minutes')
                             ->label('Время чтения (мин)')

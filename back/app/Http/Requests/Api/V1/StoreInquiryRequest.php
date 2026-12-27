@@ -21,10 +21,10 @@ class StoreInquiryRequest extends FormRequest
             'confirmation_email' => ['nullable', 'email:rfc', 'max:254'],
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'contact_info' => ['required', 'string', 'min:4', 'max:180'],
-            'tour_id' => ['nullable', 'integer', 'exists:tours,id'],
+            'tour_id' => ['nullable', 'integer', 'exists:tours,id,is_active,1'],
             'message' => ['nullable', 'string', 'max:3000'],
             'preferred_channel' => ['nullable', 'string', 'in:whatsapp,telegram,phone'],
-            'preferred_date' => ['nullable', 'string', 'max:64'],
+            'preferred_date' => ['nullable', 'date_format:Y-m-d'],
             'vehicle_name' => ['nullable', 'string', 'max:60', 'required_with:vehicle_total'],
             'vehicle_total' => ['nullable', 'numeric', 'required_with:vehicle_name'],
             'guests_count' => ['nullable', 'integer', 'min:1', 'max:8'],
@@ -44,7 +44,7 @@ class StoreInquiryRequest extends FormRequest
             $tour = \App\Models\Tour::find($this->integer('tour_id'));
             $dates = $tour?->available_dates ?? [];
             $date = $this->input('preferred_date');
-            if ($dates && (! in_array($date, $dates, true) || $date < now('Asia/Tbilisi')->toDateString())) {
+            if (($dates && ! in_array($date, $dates, true)) || $date < now('Asia/Tbilisi')->toDateString()) {
                 $validator->errors()->add('preferred_date', 'Эта дата недоступна. Выберите другую дату.');
             }
         }];

@@ -44,6 +44,13 @@ class Inquiry extends Model
         'source',
         'preferred_date',
         'guests_count',
+        'vehicle_name',
+        'vehicle_capacity',
+        'price_type',
+        'unit_price',
+        'total_price',
+        'currency',
+        'day_count',
     ];
 
     protected static function booted(): void
@@ -81,6 +88,10 @@ class Inquiry extends Model
         return [
             'status_history' => 'array',
             'guests_count' => 'integer',
+            'vehicle_capacity' => 'integer',
+            'unit_price' => 'decimal:2',
+            'total_price' => 'decimal:2',
+            'day_count' => 'integer',
         ];
     }
 

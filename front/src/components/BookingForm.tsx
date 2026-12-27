@@ -28,7 +28,7 @@ export function BookingForm({
   fallbackGuide,
 }: BookingFormProps) {
   const vehicles = tour.vehicle_options ?? [];
-  const maxGuests = Math.max(1, Math.min(8, vehicles.length ? Math.max(...vehicles.map(v => v.capacity)) : 8));
+  const maxGuests = Math.max(1, Math.min(8, vehicles.length ? Math.max(...vehicles.map(v => v.capacity)) : (tour.vehicle_type === "Седан" ? 4 : 8)));
   const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [guestsCount, setGuestsCount] = useState(Math.min(2, maxGuests));
   const [choice, setChoice] = useState("");
@@ -182,7 +182,7 @@ export function BookingForm({
         <div className="text-sm text-on-surface-variant">
           {tour.vehicle_type && <p>Транспорт — {tour.vehicle_type}</p>}
           {tour.daily_price != null && tour.day_count && (
-            <p>{tour.currency}{tour.daily_price} в день × {tour.day_count} = {tour.currency}{unitPrice}</p>
+            <p>{tour.currency}{tour.daily_price} {priceUnit(tour.price_type)} в день × {tour.day_count} = {tour.currency}{unitPrice} {priceUnit(tour.price_type)}</p>
           )}
         </div>
       )}

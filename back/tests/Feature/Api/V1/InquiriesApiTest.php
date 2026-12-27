@@ -44,7 +44,7 @@ class InquiriesApiTest extends TestCase
             'contact_info' => '+7 999 123-45-67',
             'tour_id' => $tour->id,
             'preferred_channel' => 'whatsapp',
-            'preferred_date' => '2026-06-15',
+            'preferred_date' => now('Asia/Tbilisi')->addDays(30)->toDateString(),
             'guests_count' => 2,
             'message' => 'Хотим забронировать тур на июнь.',
         ]);
@@ -100,9 +100,9 @@ class InquiriesApiTest extends TestCase
         $tour = Tour::create([
             'title' => 'Test', 'slug' => 'calendar-test', 'short_description' => 'Test',
             'full_description' => 'Test', 'duration_days' => '1', 'price' => 100,
-            'available_dates' => ['2099-04-01'],
+            'available_dates' => ['2099-04-01'], 'is_active' => true,
         ]);
-        $payload = ['tour_id' => $tour->id, 'name' => 'Test', 'contact_info' => 'qa@example.test'];
+        $payload = ['guests_count' => 2, 'tour_id' => $tour->id, 'name' => 'Test', 'contact_info' => 'qa@example.test'];
         $this->postJson('/api/v1/inquiries', $payload + ['preferred_date' => '2099-04-02'])
             ->assertJsonValidationErrors('preferred_date');
         $this->postJson('/api/v1/inquiries', $payload + ['preferred_date' => '2099-04-01'])
