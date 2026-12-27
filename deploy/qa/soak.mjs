@@ -35,10 +35,10 @@ async function write(n) {
   const name='Soak '+round+'-'+n;
   const response = await fetch('http://nginx/api/v1/inquiries', {
     method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'},
-    body:JSON.stringify({name,contact_info:'qa@example.test',tour_id:1}),
+    body:JSON.stringify({name,contact_info:'qa@example.test',tour_id:1,guests_count:2}),
     signal:AbortSignal.timeout(30000)
   });
-  assert.equal(response.status,201);
+  assert.equal(response.status,201,response.status===201 ? undefined : await response.clone().text());
   assert.equal((await response.json()).data.name,name);
 }
 
