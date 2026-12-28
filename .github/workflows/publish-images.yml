@@ -35,6 +35,7 @@ jobs:
           context: ./back
           platforms: linux/amd64
           pull: true
+          no-cache: true
           push: true
           tags: ghcr.io/vazhap519/shaloapp-back:${{ github.sha }}
           labels: org.opencontainers.image.source=https://github.com/vazhap519/shaloapp
@@ -47,6 +48,7 @@ jobs:
           context: ./front
           platforms: linux/amd64
           pull: true
+          no-cache: true
           push: true
           tags: ghcr.io/vazhap519/shaloapp-front:${{ github.sha }}
           labels: org.opencontainers.image.source=https://github.com/vazhap519/shaloapp
