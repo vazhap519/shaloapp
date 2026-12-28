@@ -1,15 +1,16 @@
 name: Docker Security Scan
 
 on:
-  push:
+  workflow_run:
+    workflows: [Publish Docker images]
+    types: [completed]
     branches: [improvement/full-audit]
-    paths: [.github/workflows/security-scan.yml]
   workflow_dispatch:
     inputs:
       revision:
         description: Published image commit SHA
         required: true
-        default: "96288f74b1c2bb2376f82c579fcc359939a51a54"
+        default: "a040ff777e093f1ed5fca1958cb5573822dd2f93"
 
 permissions:
   contents: read
@@ -17,6 +18,7 @@ permissions:
 
 jobs:
   scan:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -33,7 +35,7 @@ jobs:
       - name: Scan Docker image
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ghcr.io/vazhap519/shaloapp-${{ matrix.component }}:${{ inputs.revision || '96288f74b1c2bb2376f82c579fcc359939a51a54' }}
+          image-ref: ghcr.io/vazhap519/shaloapp-${{ matrix.component }}:${{ inputs.revision || github.event.workflow_run.head_sha }}
           format: table
           scanners: vuln,secret
           severity: HIGH,CRITICAL
