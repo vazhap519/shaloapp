@@ -56,3 +56,30 @@ jobs:
             API_INTERNAL_URL=http://nginx/api/v1
           cache-from: type=gha,scope=shalo-front
           cache-to: type=gha,mode=max,scope=shalo-front
+
+  security-scan:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [back, front]
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Scan published image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ghcr.io/vazhap519/shaloapp-${{ matrix.component }}:${{ github.sha }}
+          format: table
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: "1"
