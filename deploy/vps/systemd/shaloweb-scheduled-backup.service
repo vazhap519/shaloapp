@@ -1,0 +1,11 @@
+[Unit]
+Description=Shaloweb scheduled backup
+After=docker.service
+Requires=docker.service
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/shaloapp
+Environment=BACKUP_KIND=scheduled
+ExecStart=/bin/bash /opt/shaloapp/deploy/vps/backup.sh
+ExecStartPost=/usr/bin/python3 /opt/shaloapp/deploy/vps/backup-retention.py
+UMask=0077
