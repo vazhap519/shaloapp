@@ -1,0 +1,38 @@
+name: Docker Security Scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Published image commit SHA
+        required: true
+        default: "96288f74b1c2bb2376f82c579fcc359939a51a54"
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [back, front]
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Scan Docker image
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ghcr.io/vazhap519/shaloapp-${{ matrix.component }}:${{ inputs.revision }}
+          format: table
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: "1"
