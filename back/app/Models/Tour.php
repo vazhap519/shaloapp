@@ -105,6 +105,14 @@ class Tour extends Model implements HasMedia
         'sort_order',
     ];
 
+    protected function fullDescription(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::make(
+            get: static fn ($value) => $value === null ? null : \Illuminate\Support\Str::sanitizeHtml((string) $value),
+            set: static fn ($value) => $value === null ? null : \Illuminate\Support\Str::sanitizeHtml((string) $value),
+        );
+    }
+
     protected function casts(): array
     {
         return [

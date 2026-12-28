@@ -55,7 +55,7 @@ export default async function ContactsPage() {
     <div className="flex flex-col w-full bg-surface">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(agencySchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(agencySchema).replaceAll("<", "\\u003c") }}
       />
       {/* Intro Header */}
       <section className="relative w-full overflow-hidden">

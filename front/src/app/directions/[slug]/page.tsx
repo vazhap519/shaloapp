@@ -97,7 +97,7 @@ export default async function DirectionPage({ params }: DirectionPageProps) {
     <div className="flex flex-col w-full bg-surface">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replaceAll("<", "\\u003c") }}
       />
 
       <section className="relative w-full overflow-hidden">

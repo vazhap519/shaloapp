@@ -70,6 +70,14 @@ class Setting extends Model implements HasMedia
         'telegram_webhook_secret',
     ];
 
+    protected function aboutStory(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::make(
+            get: static fn ($value) => $value === null ? null : \Illuminate\Support\Str::sanitizeHtml((string) $value),
+            set: static fn ($value) => $value === null ? null : \Illuminate\Support\Str::sanitizeHtml((string) $value),
+        );
+    }
+
     protected function casts(): array
     {
         return [

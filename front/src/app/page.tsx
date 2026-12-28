@@ -71,7 +71,7 @@ export default async function HomePage() {
     <div className="flex flex-col w-full">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(agencySchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(agencySchema).replaceAll("<", "\\u003c") }}
       />
       {/* HERO WITH SEARCH BAR + 3-COL TOURS GRID */}
       <HomeHeroAndTours hero={settings.hero} tours={tours} />
