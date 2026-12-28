@@ -1,4 +1,5 @@
 FROM php:8.4-fpm-alpine
+RUN apk upgrade --no-cache
 
 RUN apk add --no-cache \
     bash \

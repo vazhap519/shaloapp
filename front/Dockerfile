@@ -1,9 +1,11 @@
 FROM node:22-alpine AS deps
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
 FROM node:22-alpine AS builder
+RUN apk upgrade --no-cache
 WORKDIR /app
 ARG NEXT_PUBLIC_SITE_URL=http://localhost
 ARG NEXT_PUBLIC_API_URL=http://localhost/api/v1
@@ -16,6 +18,7 @@ COPY . .
 RUN npm run build
 
 FROM node:22-alpine AS runner
+RUN apk upgrade --no-cache
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
