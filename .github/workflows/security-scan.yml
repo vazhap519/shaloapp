@@ -1,6 +1,9 @@
 name: Docker Security Scan
 
 on:
+  push:
+    branches: [improvement/full-audit]
+    paths: [.github/workflows/security-scan.yml]
   workflow_dispatch:
     inputs:
       revision:
@@ -30,7 +33,7 @@ jobs:
       - name: Scan Docker image
         uses: aquasecurity/trivy-action@0.33.1
         with:
-          image-ref: ghcr.io/vazhap519/shaloapp-${{ matrix.component }}:${{ inputs.revision }}
+          image-ref: ghcr.io/vazhap519/shaloapp-${{ matrix.component }}:${{ inputs.revision || '96288f74b1c2bb2376f82c579fcc359939a51a54' }}
           format: table
           scanners: vuln,secret
           severity: HIGH,CRITICAL
