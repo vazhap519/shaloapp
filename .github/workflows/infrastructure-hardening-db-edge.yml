@@ -24,7 +24,11 @@ jobs:
     steps:
       - name: Build patched image
         run: |
-          printf "FROM %s\nRUN apk upgrade --no-cache\n" "${{ matrix.base }}" | docker build --pull --no-cache -t shalo-${{ matrix.component }}:qa -
+          if [ "${{ matrix.component }}" = postgres ]; then
+            printf "FROM %s\nRUN apk upgrade --no-cache && apk add --no-cache su-exec && rm /usr/local/bin/gosu /usr/local/bin/su-exec && ln -s /sbin/su-exec /usr/local/bin/gosu && ln -s /sbin/su-exec /usr/local/bin/su-exec\n" "${{ matrix.base }}" | docker build --pull --no-cache -t shalo-postgres:qa -
+          else
+            printf "FROM %s\nRUN apk upgrade --no-cache\n" "${{ matrix.base }}" | docker build --pull --no-cache -t shalo-${{ matrix.component }}:qa -
+          fi
       - name: Security scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
