@@ -1,5 +1,6 @@
 services:
   nginx:
+    image: ghcr.io/vazhap519/shalo-nginx@sha256:e9be8afeb20453d780fd4e3488580d32db9e56a67e913f568aaeea459d2034fa
     depends_on:
       - edge
     ports: !reset []
