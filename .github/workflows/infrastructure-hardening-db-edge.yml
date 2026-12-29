@@ -33,7 +33,10 @@ jobs:
         if: matrix.component == 'postgres'
         run: |
           docker tag shalo-postgres:qa shalo-postgres:patched
-          printf "FROM scratch\nCOPY --from=shalo-postgres:patched / /\n" | docker build --no-cache -t shalo-postgres:flatten-test -
+          docker image inspect shalo-postgres:patched > /tmp/postgres-image.json
+          python3 -c "import json; c=json.load(open('/tmp/postgres-image.json'))[0]['Config']; q=json.dumps; lines=['FROM scratch','COPY --from=shalo-postgres:patched / /']; lines += ['ENV '+k+'='+q(v) for k,v in (e.split('=',1) for e in c['Env']) if k != 'GOSU_VERSION']; lines += ['WORKDIR '+c['WorkingDir'],'EXPOSE '+' '.join(c['ExposedPorts']),'VOLUME '+q(list(c['Volumes'])),'STOPSIGNAL '+c['StopSignal'],'ENTRYPOINT '+q(c['Entrypoint']),'CMD '+q(c['Cmd'])]; print(chr(10).join(lines))" > /tmp/postgres.Dockerfile
+          docker build --no-cache -t shalo-postgres:flatten-test -f /tmp/postgres.Dockerfile /tmp
+          docker image inspect shalo-postgres:flatten-test --format "{{json .Config}}"
       - name: Verify PostgreSQL helper
         if: matrix.component == 'postgres'
         run: |
@@ -87,7 +90,7 @@ jobs:
       - name: PostgreSQL runtime test
         if: always() && matrix.component == 'postgres'
         run: |
-          docker run -d --name postgres-qa --network none -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=qa shalo-postgres:qa
+          docker run -d --name postgres-qa --network none -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=qa shalo-postgres:flatten-test
           trap "docker rm -fv postgres-qa >/dev/null 2>&1 || true" EXIT
           for i in $(seq 1 60); do
             if docker exec postgres-qa pg_isready -h 127.0.0.1 -U postgres -d qa; then break; fi
