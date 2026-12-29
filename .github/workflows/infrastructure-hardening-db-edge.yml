@@ -70,6 +70,20 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: false
           exit-code: 1
+      - name: Scan flattened PostgreSQL image
+        if: always() && matrix.component == 'postgres'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: shalo-postgres:flatten-test
+          format: table
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: 1
+          cache: false
+        env:
+          TRIVY_IMAGE_SRC: docker
+          TRIVY_CACHE_BACKEND: memory
       - name: PostgreSQL runtime test
         if: always() && matrix.component == 'postgres'
         run: |
