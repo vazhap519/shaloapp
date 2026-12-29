@@ -102,3 +102,17 @@ jobs:
           docker exec -i postgres-qa pg_restore -U postgres -d qa_restore --exit-on-error < /tmp/qa.dump
           test "$(docker exec postgres-qa psql -U postgres -d qa_restore -Atc "SELECT id FROM qa_test")" = 123
           echo POSTGRES_RUNTIME_RESTORE_PASS
+      - name: PostgreSQL volume compatibility test
+        if: always() && matrix.component == 'postgres'
+        run: |
+          docker volume create pg-compat-qa
+          trap "docker rm -f pg-compat >/dev/null 2>&1 || true; docker volume rm pg-compat-qa >/dev/null 2>&1 || true" EXIT
+          docker run -d --name pg-compat --network none -v pg-compat-qa:/var/lib/postgresql/data -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16-alpine
+          for i in $(seq 1 60); do docker exec pg-compat pg_isready -h 127.0.0.1 -U postgres && break; sleep 2; done
+          docker exec pg-compat psql -U postgres -v ON_ERROR_STOP=1 -c "CREATE TABLE compatibility_test(id integer); INSERT INTO compatibility_test VALUES (123);"
+          docker stop pg-compat
+          docker rm pg-compat
+          docker run -d --name pg-compat --network none -v pg-compat-qa:/var/lib/postgresql/data shalo-postgres:flatten-test
+          for i in $(seq 1 60); do docker exec pg-compat pg_isready -h 127.0.0.1 -U postgres && break; sleep 2; done
+          test "$(docker exec pg-compat psql -U postgres -Atc "SELECT id FROM compatibility_test")" = 123
+          echo POSTGRES_VOLUME_COMPATIBILITY_PASS
