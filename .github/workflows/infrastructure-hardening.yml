@@ -1,0 +1,36 @@
+name: Infrastructure Hardening
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - improvement/full-audit
+    paths:
+      - .github/workflows/infrastructure-hardening.yml
+permissions:
+  contents: read
+jobs:
+  harden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: nginx
+            base: nginx:stable-alpine
+          - component: redis
+            base: redis:7-alpine
+    name: Harden ${{ matrix.component }}
+    steps:
+      - name: Build patched image
+        run: |
+          printf "FROM %s\nRUN apk upgrade --no-cache\n" "${{ matrix.base }}" | docker build --pull --no-cache -t shalo-${{ matrix.component }}:qa -
+      - name: Security scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: shalo-${{ matrix.component }}:qa
+          format: table
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: 1
