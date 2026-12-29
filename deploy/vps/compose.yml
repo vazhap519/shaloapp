@@ -1,4 +1,6 @@
 services:
+  redis:
+    image: ghcr.io/vazhap519/shalo-redis@sha256:94a495f37b09a2c732cccbf99faac5737135306d273fd381a06d454da0ddab85
   postgres:
     image: ghcr.io/vazhap519/shalo-postgres@sha256:6241473de13154d7de7e7b70ad310d0d255332e367586a7f1cc95bd7f9202ada
   nginx:
