@@ -40,12 +40,12 @@ jobs:
           format: table
           scanners: vuln
           cache: false
-        env:
-          TRIVY_IMAGE_SRC: docker
-          TRIVY_CACHE_BACKEND: memory
           severity: HIGH,CRITICAL
           ignore-unfixed: false
           exit-code: 1
+        env:
+          TRIVY_IMAGE_SRC: docker
+          TRIVY_CACHE_BACKEND: memory
       - name: PostgreSQL runtime test
         if: matrix.component == 'postgres'
         run: |
