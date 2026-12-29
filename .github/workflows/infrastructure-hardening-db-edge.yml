@@ -46,6 +46,25 @@ jobs:
         env:
           TRIVY_IMAGE_SRC: docker
           TRIVY_CACHE_BACKEND: memory
+      - name: Export PostgreSQL filesystem
+        if: always() && matrix.component == 'postgres'
+        run: |
+          mkdir -p /tmp/postgres-rootfs
+          CID=$(docker create shalo-postgres:qa)
+          trap "docker rm -v $CID" EXIT
+          docker export "$CID" | tar -xf - -C /tmp/postgres-rootfs
+          ls -l /tmp/postgres-rootfs/usr/local/bin/gosu
+      - name: Scan PostgreSQL filesystem
+        if: always() && matrix.component == 'postgres'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: rootfs
+          scan-ref: /tmp/postgres-rootfs
+          format: table
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: 1
       - name: PostgreSQL runtime test
         if: matrix.component == 'postgres'
         run: |
