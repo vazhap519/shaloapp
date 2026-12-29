@@ -38,3 +38,18 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: false
           exit-code: 1
+      - name: PostgreSQL runtime test
+        if: matrix.component == 'postgres'
+        run: |
+          docker run -d --name postgres-qa --network none -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=qa shalo-postgres:qa
+          trap "docker rm -fv postgres-qa >/dev/null 2>&1 || true" EXIT
+          for i in $(seq 1 60); do
+            if docker exec postgres-qa pg_isready -h 127.0.0.1 -U postgres -d qa; then break; fi
+            sleep 2
+          done
+          docker exec postgres-qa psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -c "CREATE TABLE qa_test(id integer); INSERT INTO qa_test VALUES (123);"
+          docker exec postgres-qa pg_dump -U postgres -d qa -Fc > /tmp/qa.dump
+          docker exec postgres-qa createdb -U postgres qa_restore
+          docker exec -i postgres-qa pg_restore -U postgres -d qa_restore --exit-on-error < /tmp/qa.dump
+          test "$(docker exec postgres-qa psql -U postgres -d qa_restore -Atc "SELECT id FROM qa_test")" = 123
+          echo POSTGRES_RUNTIME_RESTORE_PASS
