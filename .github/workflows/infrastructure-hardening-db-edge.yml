@@ -29,6 +29,11 @@ jobs:
           else
             printf "FROM %s\nRUN apk upgrade --no-cache\n" "${{ matrix.base }}" | docker build --pull --no-cache -t shalo-${{ matrix.component }}:qa -
           fi
+      - name: Rebuild PostgreSQL without historical layers
+        if: matrix.component == 'postgres'
+        run: |
+          docker tag shalo-postgres:qa shalo-postgres:patched
+          printf "FROM scratch\nCOPY --from=shalo-postgres:patched / /\n" | docker build --no-cache -t shalo-postgres:flatten-test -
       - name: Verify PostgreSQL helper
         if: matrix.component == 'postgres'
         run: |
