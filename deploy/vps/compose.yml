@@ -1,4 +1,6 @@
 services:
+  postgres:
+    image: ghcr.io/vazhap519/shalo-postgres@sha256:6241473de13154d7de7e7b70ad310d0d255332e367586a7f1cc95bd7f9202ada
   nginx:
     image: ghcr.io/vazhap519/shalo-nginx@sha256:e9be8afeb20453d780fd4e3488580d32db9e56a67e913f568aaeea459d2034fa
     depends_on:
