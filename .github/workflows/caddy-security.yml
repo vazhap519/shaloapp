@@ -1,0 +1,33 @@
+name: Caddy Security Hardening
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - improvement/full-audit
+    paths:
+      - deploy/security/caddy/**
+      - .github/workflows/caddy-security.yml
+permissions:
+  contents: read
+  packages: write
+jobs:
+  harden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build hardened Caddy
+        run: docker build --pull --no-cache -t shalo-caddy:qa deploy/security/caddy
+      - name: Verify build information
+        run: docker run --rm shalo-caddy:qa caddy build-info
+      - name: Validate production configuration
+        run: docker run --rm -e SITE_HOST=shalotours.ge -v "$PWD/deploy/vps/Caddyfile:/etc/caddy/Caddyfile:ro" shalo-caddy:qa caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Strict security scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: shalo-caddy:qa
+          format: table
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: 1
