@@ -26,7 +26,7 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-    image: caddy:2-alpine
+    image: ghcr.io/vazhap519/shalo-caddy@sha256:1878fe0078bb310eb18666e71d4123d0f131fcf27c56fa14ebf040d4df438d6a
     restart: unless-stopped
     environment:
       SITE_HOST: ${SITE_HOST:?Set SITE_HOST}
