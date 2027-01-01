@@ -22,6 +22,8 @@ jobs:
       REVALIDATE_SECRET: ci-only
     steps:
       - uses: actions/checkout@v4
+      - name: Verify backup inventory
+        run: python3 deploy/qa/retention-test.py
       - name: Verify worker configuration and service readiness
         run: |
           cp back/.env.example back/.env
@@ -115,4 +117,6 @@ jobs:
           site=$!
           trap 'kill "$site" "$fixture"' EXIT
           curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:3101/ -o /dev/null
+          node deploy/qa/metadata.mjs
+          node deploy/qa/public-pages.cjs
           node deploy/qa/tour-journey.cjs
