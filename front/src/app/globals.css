@@ -57,8 +57,8 @@
   --color-on-error-container: #93000a;
 
   /* Fonts */
-  --font-display: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
 }
 
 @layer base {
