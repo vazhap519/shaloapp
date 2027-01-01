@@ -22,7 +22,11 @@ with (root / ".backup.lock").open("a") as lock:
         if not all((p / f).is_file() for f in ("db.dump", "uploads.tar.gz", "revision", "SHA256SUMS")):
             protected.append(p)
             continue
-        stamp = dt.datetime.strptime(p.name[:16], "%Y%m%dT%H%M%SZ")
+        try:
+            stamp = dt.datetime.strptime(p.name[:16], "%Y%m%dT%H%M%SZ")
+        except ValueError:
+            protected.append(p)
+            continue
         backups.append((stamp, p))
     keep = set()
     for limit, key in ((7, lambda d: d.date()), (4, lambda d: d.isocalendar()[:2]), (3, lambda d: (d.year, d.month))):
