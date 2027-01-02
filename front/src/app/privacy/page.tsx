@@ -6,10 +6,13 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
+  const title = "Политика конфиденциальности";
+  const description = `Политика обработки персональных данных сервиса ${settings.site_name}. Защита контактов туристов при бронировании туров по Грузии.`;
   return {
-    title: "Политика конфиденциальности",
-    description: `Политика обработки персональных данных сервиса ${settings.site_name}. Защита контактов туристов при бронировании туров по Грузии.`,
+    title,
+    description,
     alternates: { canonical: "/privacy" },
+    openGraph: { title, description, url: "/privacy", type: "website", locale: "ru_RU" },
   };
 }
 

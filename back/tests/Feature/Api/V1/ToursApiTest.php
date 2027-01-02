@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Api\V1;
 
+use App\Filament\Resources\TourResource\Pages\EditTour;
 use App\Models\Tour;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ToursApiTest extends TestCase
@@ -24,7 +27,7 @@ class ToursApiTest extends TestCase
     {
         return Tour::query()->create(array_merge([
             'title' => 'Тур в Казбеги',
-            'slug' => 'kazbegi-tour-' . uniqid(),
+            'slug' => 'kazbegi-tour-'.uniqid(),
             'category' => 'mountain',
             'region' => 'Мцхета-Мтианети',
             'badge' => 'Хит продаж',
@@ -57,6 +60,15 @@ class ToursApiTest extends TestCase
             'is_active' => true,
             'sort_order' => 1,
         ], $overrides));
+    }
+
+    public function test_list_exposes_indexing_rules_for_sitemap(): void
+    {
+        $this->createTour(['robots' => 'noindex, follow', 'canonical_url' => 'https://example.org/tours/primary']);
+
+        $this->getJson('/api/v1/tours')->assertOk()
+            ->assertJsonPath('data.0.robots', 'noindex, follow')
+            ->assertJsonPath('data.0.canonical_url', 'https://example.org/tours/primary');
     }
 
     public function test_index_returns_only_active_tours_ordered_by_sort_order(): void
@@ -119,9 +131,9 @@ class ToursApiTest extends TestCase
 
     public function test_admin_can_change_tour_price_type(): void
     {
-        $this->actingAs(\App\Models\User::factory()->create());
+        $this->actingAs(User::factory()->create());
         $tour = $this->createTour();
-        $editor = \Livewire\Livewire::test(\App\Filament\Resources\TourResource\Pages\EditTour::class, [
+        $editor = Livewire::test(EditTour::class, [
             'record' => $tour->getRouteKey(),
         ])->assertSet('data.price_type', 'person');
 
@@ -151,7 +163,7 @@ class ToursApiTest extends TestCase
     {
         $tour = $this->createTour(['slug' => 'kakheti-wine-day']);
 
-        $response = $this->getJson('/api/v1/tours/' . $tour->slug);
+        $response = $this->getJson('/api/v1/tours/'.$tour->slug);
 
         $response->assertStatus(200)
             ->assertJsonPath('data.slug', 'kakheti-wine-day')

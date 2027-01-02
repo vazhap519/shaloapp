@@ -30,7 +30,7 @@ import {
   getTours,
 } from "@/lib/api";
 import { SITE_URL } from "@/lib/env";
-import { formatSeoTitle } from "@/lib/seo";
+import { formatSeoTitle, parseRobotsDirective } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -41,17 +41,6 @@ interface TourPageProps {
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
   const tours = await getTours();
   return tours.map((tour) => ({ slug: tour.slug }));
-}
-
-function parseRobotsDirective(robotsValue: string): {
-  index: boolean;
-  follow: boolean;
-} {
-  const normalized = robotsValue.toLowerCase();
-  return {
-    index: !normalized.includes("noindex"),
-    follow: !normalized.includes("nofollow"),
-  };
 }
 
 export async function generateMetadata({
@@ -95,7 +84,7 @@ export async function generateMetadata({
     openGraph: {
       title: ogTitle,
       description: ogDescription,
-      url: `/tours/${tour.slug}`,
+      url: canonical,
       type: "article",
       locale: "ru_RU",
       images: ogImages,

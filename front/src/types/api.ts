@@ -13,6 +13,8 @@ export interface TourGuide {
 }
 
 export interface TourListItem {
+  canonical_url?: string | null;
+  robots?: string;
   id: number;
   title: string;
   slug: string;

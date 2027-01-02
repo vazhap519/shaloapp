@@ -6,10 +6,13 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
+  const title = "Условия бронирования и соглашение";
+  const description = `Условия бронирования авторских и групповых туров по Грузии на сайте ${settings.site_name}: оплата в лари (₾), перенос и отмена поездки.`;
   return {
-    title: "Условия бронирования и соглашение",
-    description: `Условия бронирования авторских и групповых туров по Грузии на сайте ${settings.site_name}: оплата в лари (₾), перенос и отмена поездки.`,
+    title,
+    description,
     alternates: { canonical: "/terms" },
+    openGraph: { title, description, url: "/terms", type: "website", locale: "ru_RU" },
   };
 }
 

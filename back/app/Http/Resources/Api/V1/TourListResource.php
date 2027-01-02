@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Models\Tour;
 use App\Services\MediaUrlResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Models\Tour */
+/** @mixin Tour */
 class TourListResource extends JsonResource
 {
     /**
@@ -32,6 +33,8 @@ class TourListResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'slug' => $this->slug,
+            'canonical_url' => $this->canonical_url,
+            'robots' => $this->robots ?: 'index, follow',
             'category' => $this->category,
             'region' => $this->region,
             'badge' => $this->badge,

@@ -11,3 +11,14 @@ export function formatSeoTitle(
 
   return trimmed;
 }
+
+export function parseRobotsDirective(robotsValue: string): {
+  index: boolean;
+  follow: boolean;
+} {
+  const normalized = robotsValue.toLowerCase();
+  return {
+    index: !normalized.includes("noindex"),
+    follow: !normalized.includes("nofollow"),
+  };
+}

@@ -3,6 +3,8 @@ const tours = ["Казбеги и Гергети", "Винная Кахетия"
     id: i + 1,
     slug: "test" + i,
     title,
+    robots: i === 1 ? "NoIndex, follow" : "index, follow",
+    canonical_url: i === 2 ? "/tours/test0" : null,
     category: ["mountain", "wine", "oneday"][i],
     region: ["Казбеги", "Кахетия", "Тбилиси"][i],
     price_type: ["person", "group", "vehicle"][i],

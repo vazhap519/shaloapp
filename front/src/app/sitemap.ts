@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { getPosts, getTours } from "@/lib/api";
 import { DIRECTIONS } from "@/lib/directions";
 import { SITE_URL } from "@/lib/env";
+import { parseRobotsDirective } from "@/lib/seo";
+
+export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [tours, posts] = await Promise.all([getTours(), getPosts()]);
@@ -44,7 +47,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const tourRoutes: MetadataRoute.Sitemap = tours.map((tour) => ({
+  const tourRoutes: MetadataRoute.Sitemap = tours.filter((tour) => {
+    if (!parseRobotsDirective(tour.robots || "index, follow").index) return false;
+    if (!tour.canonical_url) return true;
+    try {
+      return new URL(tour.canonical_url, SITE_URL).href === `${SITE_URL}/tours/${tour.slug}`;
+    } catch {
+      return false;
+    }
+  }).map((tour) => ({
     url: `${SITE_URL}/tours/${tour.slug}`,
     lastModified: tour.updated_at ? new Date(tour.updated_at) : undefined,
     changeFrequency: "weekly",

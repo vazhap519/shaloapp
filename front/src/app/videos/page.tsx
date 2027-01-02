@@ -3,9 +3,13 @@ import { getVideos } from "@/lib/api";
 import Link from "next/link";
 
 export const revalidate = 60;
+const title = "Видео из путешествий по Грузии";
+const description = "Видео о путешествиях по Грузии. Посмотрите, как проходят экскурсии, и выберите маршрут для следующей поездки.";
 export const metadata = {
-  title: "Видео из путешествий по Грузии",
+  title,
+  description,
   alternates: { canonical: "/videos" },
+  openGraph: { title, description, url: "/videos", type: "website", locale: "ru_RU" },
 };
 
 export default async function VideosPage() {
