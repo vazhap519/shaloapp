@@ -1,9 +1,9 @@
 # მიმდინარე მდგომარეობა — 2027-01-02 UTC
 
-git push origin b2afea2:refs/heads/improvement/full-audit ბრძანებამ ატვირთა ხუთი კომიტი 9cf4d87-ის შემდეგ. git ls-remote origin და GET /repos/vazhap519/shaloapp/pulls/1 ადასტურებს b2afea2d633684a2859164b8d957abc988f0d334-ს. PR #1 ღიაა და არ გაერთიანებულა. main დარჩა e02edd3-ზე.
+git push origin eaa3d2f:refs/heads/improvement/full-audit ბრძანებამ ატვირთა cb28e9c, 030257c და eaa3d2f. git ls-remote origin ადასტურებს, რომ ბრანჩი და PR #1 მიუთითებს eaa3d2f35c4a889e14bffa48681e52061f21f09b-ზე. main დარჩა e02edd3-ზე.
 
-[GitHub-ის 13 შემოწმება](https://github.com/vazhap519/shaloapp/commit/b2afea2d633684a2859164b8d957abc988f0d334/checks) წარმატებულია. GitHub REST GET /repos/vazhap519/shaloapp/commits/b2afea2d633684a2859164b8d957abc988f0d334/check-runs აჩვენებს 13 დასრულებულ success შედეგს. ორივე CI გაშვებაში გავიდა Compose, PHPUnit და frontend. ასევე გავიდა PostgreSQL, Docker integration, CPU profile, VPS dry run, იმიჯების გამოქვეყნება და ორივე იმიჯის უსაფრთხოების შემოწმება.
+GitHub-ის GET /repos/vazhap519/shaloapp/commits/eaa3d2f35c4a889e14bffa48681e52061f21f09b/check-runs → 13/13 წარმატებული, ორივე სკანირების ჩათვლით. Chrome-ის პირველი push გაშვება ჩავარდა. იმავე SHA-ზე [მეორე ცდა](https://github.com/vazhap519/shaloapp/actions/runs/53256320779) და PR-ის გაშვება გავიდა.
 
-ლოკალური გაგრძელება — cb28e9c და 030257c. 69 PHP ტესტი, 472 შემოწმება, ექვსი გვერდი სამ ბრაუზერულ ძრავზე. ღილაკების კონტრასტის 24 შემთხვევა გამოსწორდა. ეს ლოკალური ცვლილებები ზემოთ მითითებული CI გაშვების ნაწილი არ არის. იხილეთ FUNCTIONAL_TEST_REPORT.md, BOOKING_FLOW_REPORT.md და ADMIN_PANEL_REPORT.md.
+შემდგომი კოდი ლოკალურია, ბოლო კოდის კომიტი fb441ec. SQLite 75/75. უფლებების მოდელი მფლობელთან დადასტურდა. მედიისა და კატალოგის შედეგები იხილეთ DEVOPS_REPORT.md და DATABASE_REPORT.md ფაილებში. რეალური კატალოგის ექსპორტი ჯერ არ მიგვიღია. Production-ს არ დავკავშირებივართ.
 
-შემდეგ სესიაში შეადარეთ git status -sb, git log -5 --oneline და git ls-remote origin refs/heads/improvement/full-audit. განაგრძეთ REMAINING_TASKS.md-იდან. Production არ შეცვლილა.
+შემდეგ სესიაში შეადარეთ git status -sb, git log -7 --oneline და git ls-remote origin refs/heads/improvement/full-audit. განაგრძეთ REMAINING_TASKS.md-იდან.
