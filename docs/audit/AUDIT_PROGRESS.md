@@ -1,7 +1,9 @@
-# დადასტურებული მდგომარეობა — 2027-01-02 UTC
+# მიმდინარე მდგომარეობა — 2027-01-02 UTC
 
-git push origin 9cf4d87:refs/heads/improvement/full-audit ატვირთა ექვსი კომიტი 8aa9bc3-ის შემდეგ. git ls-remote origin-ით ბრანჩი და PR #1 ემთხვევა 9cf4d8769e20171ed7e0ce2c3c4240c13703cf37-ს. main დარჩა e02edd3-ზე.
+git push origin b2afea2:refs/heads/improvement/full-audit ბრძანებამ ატვირთა ხუთი კომიტი 9cf4d87-ის შემდეგ. git ls-remote origin და GET /repos/vazhap519/shaloapp/pulls/1 ადასტურებს b2afea2d633684a2859164b8d957abc988f0d334-ს. PR #1 ღიაა და არ გაერთიანებულა. main დარჩა e02edd3-ზე.
 
-[GitHub Checks](https://github.com/vazhap519/shaloapp/pull/1/checks) — GET /repos/vazhap519/shaloapp/commits/9cf4d8769e20171ed7e0ce2c3c4240c13703cf37/check-runs აჩვენებს 13 დასრულებულ შემოწმებას. 12 წარმატებულია. მათ შორისაა push-ისა და PR-ის CI, PostgreSQL, Docker integration, CPU profile, VPS dry run, იმიჯების გამოქვეყნება და backend-ის სკანირება. [Frontend-ის იმიჯის შემოწმება](https://github.com/vazhap519/shaloapp/actions/runs/53253853329/job/164918513146) ჩავარდა. დეტალები SECURITY_REPORT.md-ში.
+[GitHub-ის 13 შემოწმება](https://github.com/vazhap519/shaloapp/commit/b2afea2d633684a2859164b8d957abc988f0d334/checks) წარმატებულია. GitHub REST GET /repos/vazhap519/shaloapp/commits/b2afea2d633684a2859164b8d957abc988f0d334/check-runs აჩვენებს 13 დასრულებულ success შედეგს. ორივე CI გაშვებაში გავიდა Compose, PHPUnit და frontend. ასევე გავიდა PostgreSQL, Docker integration, CPU profile, VPS dry run, იმიჯების გამოქვეყნება და ორივე იმიჯის უსაფრთხოების შემოწმება.
 
-ბოლო ლოკალური კოდია e56f66a. ეს ცვლილებები GitHub-ზე არ ატვირთულა. შემდეგი სესია დაიწყეთ git status -sb და git log -6 --oneline ბრძანებებით. იხილეთ CHANGELOG.md, REMAINING_TASKS.md, BOOKING_FLOW_REPORT.md და DEVOPS_REPORT.md. Production არ შეცვლილა.
+ლოკალური გაგრძელება — cb28e9c და 030257c. 69 PHP ტესტი, 472 შემოწმება, ექვსი გვერდი სამ ბრაუზერულ ძრავზე. ღილაკების კონტრასტის 24 შემთხვევა გამოსწორდა. ეს ლოკალური ცვლილებები ზემოთ მითითებული CI გაშვების ნაწილი არ არის. იხილეთ FUNCTIONAL_TEST_REPORT.md, BOOKING_FLOW_REPORT.md და ADMIN_PANEL_REPORT.md.
+
+შემდეგ სესიაში შეადარეთ git status -sb, git log -5 --oneline და git ls-remote origin refs/heads/improvement/full-audit. განაგრძეთ REMAINING_TASKS.md-იდან. Production არ შეცვლილა.

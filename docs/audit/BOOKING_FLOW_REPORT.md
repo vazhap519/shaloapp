@@ -13,3 +13,13 @@ php artisan queue:work --stop-when-empty --tries=1 --sleep=1-ის შემდ
 P2. სტუმრის წერილში ჩანდა GeoTours, ოფისისაში Shalo Tours. a5e02b9 ორივეს ცვლის ShaloTours-ით. ცალკე ცარიელ სტეკზე Node 22-ით node --input-type=module < deploy/qa/stack.mjs გავიდა. nginx სახელით ლოკალური Laravel სერვისი იყო ხელმისაწვდომი. დადასტურდა ორივე სათაური და 300 წაკითხვა. რეალური ფოსტა და საწარმოო სერვერი არ გამოგვიყენებია.
 
 P1. Telegram-ის /contacts ცარიელ ველებში აჩვენებდა ნიმუშის ტელეფონს, ფოსტასა და სამუშაო დროს. e56f66a გამოტოვებს ცარიელ მონაცემებს, ინარჩუნებს შევსებულ კონტაქტებსა და განაცხადის ღილაკს. php vendor/bin/phpunit --filter TelegramBotTest შეცვლამდე ჩავარდა ახალ ტესტზე. შესწორების შემდეგ php vendor/bin/phpunit → 67 ტესტი, 448 შემოწმება, ყველა წარმატებული. HTTP პასუხები იმიტირებულია.
+
+## ბრაუზერიდან სატესტო ფოსტამდე — b2afea2
+
+ლოკალური Next.js დეველოპერული სერვერი 3114 პორტზე დაუკავშირდა Laravel-ის API-ს 8114 პორტზე. ცალკე Compose პროექტი shalobrowser იყენებდა PostgreSQL 16-ს, Redis 7-სა და Mailpit-ს. php artisan migrate --no-interaction და php artisan db:seed --class=TourSeeder შესრულდა ცარიელ სატესტო ბაზაზე. შეტყობინებები გარე მიმღებებთან არ გაგზავნილა.
+
+- node /workspace/scratch/p1/book.cjs — Chromium, 390×844, ყაზბეგის სატესტო ტური, ორი მგზავრი. POST /api/v1/inquiries → 201. ფორმაში გამოჩნდა წარმატების შეტყობინება და მოთხოვნას ჰქონდა request_id. Playwright უშვებდა მხოლოდ ორ ლოკალურ მისამართს. API-ის პასუხი Laravel-მა დააბრუნა.
+- php artisan queue:work --stop-when-empty --tries=1 --sleep=1 — ორივე დავალება დასრულდა. PostgreSQL-ის count(*), max(total_price), jobs და failed_jobs → 1, 240.00, 0, 0.
+- Mailpit-ის GET /api/v1/messages და jq -e — ზუსტად ორი წერილი. სტუმრისა და ოფისის სატესტო მისამართებზე თითო წერილი მივიდა. ორივე სათაური შეიცავს ShaloTours-ს.
+
+book.cjs ამ სამუშაო გარემოს დროებითი ტესტია. რეგრესიის რეპოზიტორიის ტესტები ფორმას და ფოსტის მიწოდებას ცალ-ცალკე ამოწმებს. მიღებული თანხა მხოლოდ სიდერის მონაცემებს ეხება.
