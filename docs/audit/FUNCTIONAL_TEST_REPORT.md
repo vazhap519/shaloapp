@@ -10,3 +10,7 @@ Debian 13, Node 24.22.3 (GitHub CI იყენებს Node 22-ს), Next 16.4
 - ცალკე გაშვებული Laravel-ის API-ით NEXT_PUBLIC_API_URL და API_INTERNAL_URL მიეთითა http://127.0.0.1:8102/api/v1-ზე. front-ში npm run dev -- --hostname 127.0.0.1 --port 3000. curl -fsS http://127.0.0.1:3000/ → 200, HTML შეიცავს კატალოგის ყაზბეგის ტურის ბმულს.
 
 Firefox, WebKit, ცალკე React კომპონენტების ტესტები და სრული საწარმოო სტეკი არ გაშვებულა.
+
+## 2027-01-02 UTC — ლოკალური განმეორებითი ტესტი
+
+e56f66a-ზე PHP 8.4.29, იზოლირებული SQLite, გარე ქსელის გარეშე php vendor/bin/phpunit → 67/67, 448 შემოწმება. ახალი frontend lock-ით ლოკალურად გაიარა აწყობამ და ექვსმა საჯარო გვერდმა. PostgreSQL/Redis/Mailpit-ის შედეგები იხილეთ BOOKING_FLOW_REPORT.md-ში. GitHub CI ცალკე SHA-ს, 9cf4d87-ს ეხება.
