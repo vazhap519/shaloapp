@@ -397,7 +397,7 @@ final class TelegramBotService
     ): void {
         $session->reset();
         $setting = $this->readSettings();
-        $siteName = $this->escape((string) ($setting?->site_name ?: 'GeoTours'));
+        $siteName = $this->escape((string) ($setting?->site_name ?: 'ShaloTours'));
         $tagline = trim((string) ($setting?->site_tagline ?? 'Georgia Travel'));
         $subtitle = trim((string) ($setting?->hero_subtitle ?? ''));
 
@@ -991,26 +991,28 @@ final class TelegramBotService
     private function sendContacts(string $chatId, int $messageId = 0, bool $isPhotoMessage = false): void
     {
         $setting = $this->readSettings();
-        $siteName = $this->escape((string) ($setting?->site_name ?: 'GeoTours'));
-        $phone = $this->escape((string) ($setting?->phone ?: '+995 555 123 456'));
-        $email = $this->escape((string) ($setting?->email ?: 'info@geotours.ge'));
-        $hours = $this->escape((string) ($setting?->working_hours ?: 'Пн — Вс, 09:00 — 20:00'));
-        $address = $this->escape((string) ($setting?->address ?: 'Работаем онлайн по всей Грузии'));
+        $siteName = $this->escape((string) ($setting?->site_name ?: 'ShaloTours'));
+        $details = [];
+        if (filled($setting?->phone)) {
+            $details[] = '📱 <b>Телефон:</b> <code>'.$this->escape($setting->phone).'</code>';
+        }
+        if (filled($setting?->email)) {
+            $details[] = '✉️ <b>Email:</b> '.$this->escape($setting->email);
+        }
+        if (filled($setting?->working_hours)) {
+            $details[] = '🕒 <b>Режим работы:</b> '.$this->escape($setting->working_hours);
+        }
+        if (filled($setting?->address)) {
+            $details[] = '📍 <b>Формат:</b> '.$this->escape($setting->address);
+        }
 
-        $contactBlock = implode("\n", [
-            "📱 <b>Телефон:</b> <code>{$phone}</code>",
-            "✉️ <b>Email:</b> {$email}",
-            "🕒 <b>Режим работы:</b> {$hours}",
-            "📍 <b>Формат:</b> {$address}",
-        ]);
-
-        $text = implode("\n", [
-            "📞 <b>Контакты {$siteName}</b>",
-            self::DIVIDER,
-            "<blockquote>{$contactBlock}</blockquote>",
-            '',
-            '💬 Мы всегда на связи — напишите нам в удобный мессенджер или оставьте заявку здесь!',
-        ]);
+        $lines = ["📞 <b>Контакты {$siteName}</b>", self::DIVIDER];
+        if ($details !== []) {
+            $lines[] = '<blockquote>'.implode("\n", $details).'</blockquote>';
+        }
+        $lines[] = '';
+        $lines[] = '💬 Оставьте заявку здесь, и мы свяжемся с вами.';
+        $text = implode("\n", $lines);
 
         $keyboard = [];
         $whatsappUrl = trim((string) ($setting?->whatsapp_url ?? ''));
@@ -1404,7 +1406,7 @@ final class TelegramBotService
     private function sendAdminPanel(string $chatId, int $messageId = 0, bool $isPhotoMessage = false): void
     {
         $text = implode("\n", [
-            '🛠 <b>Админ-панель GeoTours</b>',
+            '🛠 <b>Админ-панель ShaloTours</b>',
             self::DIVIDER,
             '<blockquote>Управляйте заявками туристов и отслеживайте показатели сайта прямо в Telegram.</blockquote>',
         ]);
@@ -1439,7 +1441,7 @@ final class TelegramBotService
         ]);
 
         $text = implode("\n", [
-            '📊 <b>Статистика GeoTours</b>',
+            '📊 <b>Статистика ShaloTours</b>',
             self::DIVIDER,
             "<blockquote>{$statsBlock}</blockquote>",
         ]);

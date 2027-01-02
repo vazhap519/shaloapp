@@ -146,6 +146,58 @@ class TelegramBotTest extends TestCase
         $this->assertStringNotContainsString('TEST_TELEGRAM_BOT_TOKEN', $raw);
     }
 
+    public function test_contacts_preserve_configured_contact_details(): void
+    {
+        $this->createSetting()->update(['email' => 'desk@example.test', 'phone' => '+995 111 222 333']);
+        $this->postWebhook([
+            'update_id' => 92,
+            'message' => [
+                'message_id' => 2,
+                'from' => ['id' => 555111, 'first_name' => 'QA'],
+                'chat' => ['id' => 555111, 'type' => 'private'],
+                'text' => '/contacts',
+            ],
+        ])->assertOk();
+
+        Http::assertSent(function (HttpClientRequest $request): bool {
+            $text = $request->data()['text'] ?? '';
+
+            return str_contains($text, 'desk@example.test') && str_contains($text, '+995 111 222 333');
+        });
+    }
+
+    public function test_contacts_do_not_publish_placeholder_details_for_empty_fields(): void
+    {
+        $this->createSetting()->update([
+            'phone' => '',
+            'email' => '',
+            'working_hours' => '',
+            'address' => '',
+            'site_name' => 'ShaloTours',
+        ]);
+
+        $this->postWebhook([
+            'update_id' => 91,
+            'message' => [
+                'message_id' => 1,
+                'from' => ['id' => 555111, 'first_name' => 'QA'],
+                'chat' => ['id' => 555111, 'type' => 'private'],
+                'text' => '/contacts',
+            ],
+        ])->assertOk();
+
+        Http::assertSent(function (HttpClientRequest $request): bool {
+            $text = $request->data()['text'] ?? '';
+
+            return str_contains($text, 'Контакты ShaloTours')
+                && ! str_contains($text, 'info@geotours.ge')
+                && ! str_contains($text, '+995 555 123 456')
+                && ! str_contains($text, '09:00')
+                && ! str_contains($text, '<blockquote></blockquote>')
+                && str_contains(json_encode($request->data()), 'book:custom');
+        });
+    }
+
     public function test_start_command_renders_main_menu_and_admin_button_only_for_admin(): void
     {
         $this->createSetting();
@@ -411,7 +463,7 @@ class TelegramBotTest extends TestCase
 
             return str_contains($req->url(), '/sendMessage')
                 && (string) ($data['chat_id'] ?? '') === '999000111'
-                && str_contains((string) ($data['text'] ?? ''), 'Статистика GeoTours');
+                && str_contains((string) ($data['text'] ?? ''), 'Статистика ShaloTours');
         });
 
         $this->postWebhook([
