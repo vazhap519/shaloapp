@@ -40,7 +40,7 @@ class TourListResource extends JsonResource
             'group_size' => $this->group_size,
             'difficulty_level' => $this->difficulty_level,
             'start_location' => $this->start_location,
-            'rating' => (float) $this->rating,
+            'rating' => $this->resource->publicRating(),
             'reviews_count' => (int) $this->reviews_count,
             'short_description' => $this->short_description,
             'duration_days' => $this->duration_days,

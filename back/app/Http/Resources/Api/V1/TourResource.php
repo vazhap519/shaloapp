@@ -86,7 +86,7 @@ class TourResource extends JsonResource
                 'role' => $this->guide_role,
                 'photo' => $guidePhotoUrl,
             ],
-            'rating' => (float) $this->rating,
+            'rating' => $this->resource->publicRating(),
             'reviews_count' => (int) $this->reviews_count,
             'short_description' => $this->short_description,
             'highlights' => array_values(array_filter($this->highlights ?? [], fn ($v) => is_string($v) && trim($v) !== '')),

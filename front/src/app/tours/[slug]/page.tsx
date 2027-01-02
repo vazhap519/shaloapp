@@ -730,16 +730,14 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                   Отзывы путешественников
                 </h2>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="flex text-amber-500">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <StarIcon key={i} className="w-4 h-4" />
-                  ))}
+              {tour.reviews_count > 0 && tour.rating > 0 && (
+                <div className="flex items-center gap-2">
+                  <StarIcon className="w-4 h-4 text-amber-500" />
+                  <span className="text-sm font-bold text-on-surface">
+                    {tour.rating.toFixed(2)} из 5.0
+                  </span>
                 </div>
-                <span className="text-sm font-bold text-on-surface">
-                  {tour.rating.toFixed(2)} из 5.0
-                </span>
-              </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

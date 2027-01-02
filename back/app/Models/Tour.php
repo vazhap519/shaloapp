@@ -39,6 +39,12 @@ class Tour extends Model implements HasMedia
         'vehicle' => 'За автомобиль',
     ];
 
+    public function publicRating(): float
+    {
+        // Legacy rows have a numeric default even when no reviews exist.
+        return $this->reviews_count > 0 ? (float) $this->rating : 0.0;
+    }
+
     public function priceUnit(): string
     {
         return match ($this->price_type) {

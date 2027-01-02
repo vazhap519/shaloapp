@@ -277,6 +277,7 @@ class TelegramBotTest extends TestCase
                 && (string) ($data['chat_id'] ?? '') === '222333'
                 && str_contains((string) $markupJson, "tour:show:{$tour->id}")
                 && str_contains((string) $markupJson, '✓ Все')
+                && ! str_contains((string) ($data['text'] ?? ''), '⭐')
                 && str_contains((string) $markupJson, '₾120');
         });
 
@@ -298,6 +299,7 @@ class TelegramBotTest extends TestCase
             return (string) ($data['chat_id'] ?? '') === '222333'
                 && str_contains($text, 'Казбеги и Троицкая церковь Гергети')
                 && str_contains($text, '₾120 / чел')
+                && ! str_contains($text, 'Рейтинг:')
                 && str_contains((string) $markupJson, "book:tour:{$tour->id}");
         });
 

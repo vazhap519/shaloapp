@@ -514,7 +514,7 @@ final class TelegramBotService
             $price = (float) $tour->price;
             $currency = (string) ($tour->currency ?: '₾');
             $escapedCurrency = $this->escape($currency);
-            $ratingText = (float) $tour->rating > 0 ? ' · ⭐ ' . number_format((float) $tour->rating, 2, '.', '') : '';
+            $ratingText = $tour->publicRating() > 0 ? ' · ⭐ ' . number_format($tour->publicRating(), 2, '.', '') : '';
             $duration = $this->escape((string) $tour->duration_days);
 
             $previewLines[] = "<b>{$num}.</b> " . $this->escape((string) $tour->title)
@@ -592,8 +592,8 @@ final class TelegramBotService
         if (filled($tour->group_size)) {
             $specs[] = '👥 <b>Группа:</b> ' . $this->escape((string) $tour->group_size);
         }
-        if ((float) $tour->rating > 0) {
-            $ratingText = number_format((float) $tour->rating, 2, '.', '');
+        if ($tour->publicRating() > 0) {
+            $ratingText = number_format($tour->publicRating(), 2, '.', '');
             $reviewsSuffix = $tour->reviews_count > 0 ? " ({$tour->reviews_count} отзывов)" : '';
             $specs[] = "⭐ <b>Рейтинг:</b> {$ratingText}{$reviewsSuffix}";
         }
