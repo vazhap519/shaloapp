@@ -15,6 +15,9 @@ const { chromium } = require("playwright-core");
       for (const path of ["/", "/tours/test0", "/contacts", "/about", "/videos", "/blog"]) {
         const response = await page.goto(path);
         assert.equal(response.status(), 200, path);
+        if (path.startsWith("/tours/")) {
+          await page.locator("#booking-card button[type=submit]:enabled").waitFor();
+        }
         await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
         const issues = await page.evaluate(async () => {
           await document.fonts.ready;

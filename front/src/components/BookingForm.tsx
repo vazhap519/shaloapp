@@ -334,7 +334,7 @@ export function BookingForm({
         <button
           type="submit"
           disabled={!hydrated || submitting}
-          className="w-full py-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-sm font-bold transition-all transform hover:-translate-y-0.5 shadow-md disabled:opacity-60 cursor-pointer"
+          className="w-full py-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-sm font-bold transition-transform enabled:hover:-translate-y-0.5 shadow-md disabled:bg-on-surface-variant disabled:cursor-not-allowed cursor-pointer"
         >
           {submitting ? "Отправляем заявку..." : "Забронировать тур онлайн"}
         </button>
