@@ -1,6 +1,6 @@
 # ShaloTours — მიმდინარე სამუშაო
 
-GitHub-ზე improvement/full-audit-ის eaa3d2f ვერსიაზე 13/13 შემოწმება წარმატებულია. ლოკალური კოდი fb441ec, 75 PHP ტესტი წარმატებულია. მფლობელის ექსპორტი საჭიროა რეალური კატალოგის შესადარებლად. [მიმდინარე სტატუსი](docs/audit/AUDIT_PROGRESS.md).
+GitHub-ზე 6421899 ვერსიის 13/13 შემოწმება წარმატებულია. შემდგომი ცვლილებები მოიცავს ვიდეოს ზომის შემოწმებას და [SEO აუდიტს](docs/audit/SEO_REPORT.md). ლოკალურად გაიარა 77 PHP ტესტმა. [მიმდინარე სტატუსი](docs/audit/AUDIT_PROGRESS.md).
 
 - [შესრულებული სამუშაო](docs/audit/CHANGELOG.md)
 - [ტესტების შედეგები](docs/audit/FUNCTIONAL_TEST_REPORT.md)
