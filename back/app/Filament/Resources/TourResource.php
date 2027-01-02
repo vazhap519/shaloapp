@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\VideoUpload;
 use App\Filament\Forms\WebpUpload;
 use App\Filament\Resources\TourResource\Pages;
 use App\Models\Tour;
@@ -10,10 +11,10 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -36,9 +37,9 @@ class TourResource extends Resource
 {
     protected static ?string $model = Tour::class;
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-map';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-map';
 
-    protected static string | UnitEnum | null $navigationGroup = 'Контент';
+    protected static string|UnitEnum|null $navigationGroup = 'Контент';
 
     protected static ?string $navigationLabel = 'Туры';
 
@@ -230,7 +231,7 @@ class TourResource extends Resource
                             ->default(0),
 
                         Repeater::make('available_dates')
-                            ->simple(\Filament\Forms\Components\DatePicker::make('date')->required())
+                            ->simple(DatePicker::make('date')->required())
                             ->label('Доступные даты поездки')
                             ->helperText('Если список пуст, дату можно согласовать с гидом.')
                             ->addActionLabel('Добавить дату')
@@ -303,11 +304,7 @@ class TourResource extends Resource
                             ->placeholder('https://www.youtube.com/watch?v=...')
                             ->columnSpanFull(),
 
-                        SpatieMediaLibraryFileUpload::make('video_file')
-                            ->label('Или загрузить видеофайл (MP4 / WebM / MOV, до 100 МБ)')
-                            ->collection('video_file')
-                            ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/quicktime'])
-                            ->maxSize(102400)
+                        VideoUpload::make('Или загрузить видеофайл')
                             ->columnSpanFull(),
                     ]),
 
@@ -366,7 +363,7 @@ class TourResource extends Resource
                             ])
                             ->columns(2)
                             ->collapsible()
-                            ->itemLabel(fn (array $state): ?string => trim(($state['day_number'] ?? '') . ' — ' . ($state['title'] ?? '')) ?: null),
+                            ->itemLabel(fn (array $state): ?string => trim(($state['day_number'] ?? '').' — '.($state['title'] ?? '')) ?: null),
                     ]),
 
                 Section::make('Условия тура (Включено / Не включено)')
@@ -457,7 +454,7 @@ class TourResource extends Resource
 
                 TextColumn::make('price')
                     ->label('Цена')
-                    ->formatStateUsing(fn (Tour $record): string => ($record->currency ?: '₾') . number_format((float) $record->price, 2, ',', ' ').' '.$record->priceUnit())
+                    ->formatStateUsing(fn (Tour $record): string => ($record->currency ?: '₾').number_format((float) $record->price, 2, ',', ' ').' '.$record->priceUnit())
                     ->sortable(),
 
                 ToggleColumn::make('is_active')
