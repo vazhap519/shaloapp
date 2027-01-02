@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Filament\Resources\InquiryResource;
 use App\Filament\Resources\SettingResource;
 use App\Filament\Resources\TourResource;
 use App\Models\Setting;
@@ -18,6 +19,23 @@ class AccessBoundaryTest extends TestCase
     {
         foreach (['profile', 'tours', 'tours/create', 'posts', 'videos', 'reviews', 'faqs', 'inquiries', 'settings'] as $path) {
             $this->get('/admin/'.$path)->assertRedirect('/admin/login');
+        }
+    }
+
+    public function test_both_staff_accounts_have_the_same_admin_permissions(): void
+    {
+        $panel = Filament::getPanel('admin');
+        foreach (User::factory()->count(2)->create() as $admin) {
+            $this->actingAs($admin);
+            $this->assertTrue($admin->canAccessPanel($panel));
+            $this->assertTrue(TourResource::canCreate());
+            $this->assertTrue(InquiryResource::canViewAny());
+            $this->assertTrue(SettingResource::canViewAny());
+            if ($panel->isMultiFactorAuthenticationRequired()) {
+                $this->get('/admin/inquiries')->assertRedirect($panel->getSetUpRequiredMultiFactorAuthenticationUrl());
+            } else {
+                $this->get('/admin/inquiries')->assertOk();
+            }
         }
     }
 
