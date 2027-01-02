@@ -21,6 +21,8 @@ await waitFor(async () => {
   assert.equal(inbox.total,2);
   const desk = inbox.messages.find(m=>m.To[0].Address==='desk@example.test');
   const guest = inbox.messages.find(m=>m.To[0].Address==='guest@example.test');
+  assert.match(desk.Subject,/^Новая заявка ShaloTours #/);
+  assert.match(guest.Subject,/^ShaloTours — заявка №/);
   assert.match(desk.Subject,/Queue Test/);
   assert.match(guest.Subject,/получена/);
   console.log('Guest receipt verified');

@@ -36,7 +36,7 @@ final class InquiryEmailNotifier
         $inquiry->loadMissing('tour:id,title');
 
         $lines = [
-            'Новая заявка с сайта Shalo Tours',
+            'Новая заявка с сайта ShaloTours',
             '',
             'Имя: '.$inquiry->name,
             'Контакт: '.$inquiry->contact_info,
@@ -66,7 +66,7 @@ final class InquiryEmailNotifier
             try {
                 Mail::raw(implode("\n", $lines), function ($message) use ($recipient, $inquiry): void {
                     $message->to($recipient)
-                        ->subject('Новая заявка Shalo Tours #'.$inquiry->id.' — '.$inquiry->name);
+                        ->subject('Новая заявка ShaloTours #'.$inquiry->id.' — '.$inquiry->name);
                 });
             } catch (\Throwable $error) {
                 // Keep the booking and continue with other recipients.
