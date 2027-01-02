@@ -58,7 +58,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
                 ? `Написать в WhatsApp о туре «${activeTourTitle}»`
                 : "Написать в WhatsApp"
             }
-            className="w-11 h-11 rounded-full bg-[#25D366] text-white shadow-floating hover:scale-105 active:scale-95 transition-transform flex items-center justify-center"
+            className="w-11 h-11 rounded-full bg-whatsapp text-white shadow-floating hover:scale-105 active:scale-95 transition-transform flex items-center justify-center"
           >
             <WhatsAppIcon className="w-5 h-5" />
           </a>
@@ -74,7 +74,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
                 ? `Написать в Telegram о туре «${activeTourTitle}»`
                 : "Написать в Telegram"
             }
-            className="w-11 h-11 rounded-full bg-[#0088cc] text-white shadow-floating hover:scale-105 active:scale-95 transition-transform flex items-center justify-center"
+            className="w-11 h-11 rounded-full bg-telegram text-white shadow-floating hover:scale-105 active:scale-95 transition-transform flex items-center justify-center"
           >
             <TelegramIcon className="w-5 h-5" />
           </a>)}
@@ -100,7 +100,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackMessengerClick("whatsapp", activeTourTitle ?? "sticky_mobile")}
-              className="px-3 py-1.5 min-h-10 rounded-full bg-[#25D366] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+              className="px-3 py-1.5 min-h-10 rounded-full bg-whatsapp text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
             >
               <WhatsAppIcon className="w-3.5 h-3.5" />
               <span className={activeTourTitle ? "max-[390px]:sr-only" : ""}>WhatsApp</span>
@@ -110,7 +110,7 @@ export function StickyMessengers({ messengers }: StickyMessengersProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackMessengerClick("telegram", activeTourTitle ?? "sticky_mobile")}
-              className="px-3 py-1.5 min-h-10 rounded-full bg-[#0088cc] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+              className="px-3 py-1.5 min-h-10 rounded-full bg-telegram text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
             >
               <TelegramIcon className="w-3.5 h-3.5" />
               <span className={activeTourTitle ? "max-[390px]:sr-only" : ""}>Telegram</span>

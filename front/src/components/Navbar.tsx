@@ -107,7 +107,7 @@ export function Navbar({ settings }: NavbarProps) {
                 rel="noopener noreferrer"
                 onClick={() => trackMessengerClick("whatsapp", "navbar")}
                 aria-label="Написать в WhatsApp"
-                className="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container hover:bg-[#25D366] hover:text-white transition-colors"
+                className="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container hover:bg-whatsapp hover:text-white transition-colors"
               >
                 <WhatsAppIcon className="w-4 h-4" />
               </a>
@@ -117,7 +117,7 @@ export function Navbar({ settings }: NavbarProps) {
                 rel="noopener noreferrer"
                 onClick={() => trackMessengerClick("telegram", "navbar")}
                 aria-label="Написать в Telegram"
-                className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:bg-[#0088cc] hover:text-white transition-colors"
+                className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:bg-telegram hover:text-white transition-colors"
               >
                 <TelegramIcon className="w-4 h-4" />
               </a>)}
@@ -195,7 +195,7 @@ export function Navbar({ settings }: NavbarProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackMessengerClick("whatsapp", "navbar_mobile")}
-                  className="py-2.5 px-3 rounded-xl bg-[#25D366]/12 text-[#128C7E] text-sm font-semibold flex items-center justify-center gap-2"
+                  className="py-2.5 px-3 rounded-xl bg-[#25D366]/12 text-whatsapp text-sm font-semibold flex items-center justify-center gap-2"
                 >
                   <WhatsAppIcon className="w-4 h-4" />
                   <span>WhatsApp</span>
@@ -205,7 +205,7 @@ export function Navbar({ settings }: NavbarProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackMessengerClick("telegram", "navbar_mobile")}
-                  className="py-2.5 px-3 rounded-xl bg-[#0088cc]/12 text-[#0088cc] text-sm font-semibold flex items-center justify-center gap-2"
+                  className="py-2.5 px-3 rounded-xl bg-[#0088cc]/12 text-telegram text-sm font-semibold flex items-center justify-center gap-2"
                 >
                   <TelegramIcon className="w-4 h-4" />
                   <span>Telegram</span>

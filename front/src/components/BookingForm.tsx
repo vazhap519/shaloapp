@@ -387,7 +387,7 @@ export function BookingForm({
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackMessengerClick("whatsapp", tour.title)}
-          className="w-full py-3 px-4 rounded-xl bg-[#25D366]/12 hover:bg-[#25D366] text-[#128C7E] hover:text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+          className="w-full py-3 px-4 rounded-xl bg-[#25D366]/12 hover:bg-whatsapp text-whatsapp hover:text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
         >
           <WhatsAppIcon className="w-5 h-5" />
           <span>Забронировать в WhatsApp</span>
@@ -397,7 +397,7 @@ export function BookingForm({
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackMessengerClick("telegram", tour.title)}
-          className="w-full py-3 px-4 rounded-xl bg-[#0088cc]/12 hover:bg-[#0088cc] text-[#0088cc] hover:text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+          className="w-full py-3 px-4 rounded-xl bg-[#0088cc]/12 hover:bg-telegram text-telegram hover:text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
         >
           <TelegramIcon className="w-5 h-5" />
           <span>Написать в Telegram</span>

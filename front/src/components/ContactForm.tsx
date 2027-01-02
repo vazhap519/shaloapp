@@ -207,7 +207,7 @@ export function ContactForm({ tours }: ContactFormProps) {
               onClick={() => setPreferredChannel("telegram")}
               className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 preferredChannel === "telegram"
-                  ? "bg-[#0088cc]/15 text-[#0088cc] ring-1 ring-[#0088cc]/30"
+                  ? "bg-[#0088cc]/15 text-telegram ring-1 ring-[#0088cc]/30"
                   : "bg-surface-container-high text-on-surface-variant hover:text-on-surface"
               }`}
             >

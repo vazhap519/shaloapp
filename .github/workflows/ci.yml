@@ -108,7 +108,7 @@ jobs:
         env:
           API_INTERNAL_URL: http://127.0.0.1:8101
         run: |
-          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/journey" playwright-core@1.56.1
+          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/journey" playwright-core@1.56.1 axe-core@4.14.1
           export NODE_PATH="$RUNNER_TEMP/journey/node_modules"
           export CHROME_PATH="$(command -v google-chrome)"
           node deploy/qa/tour-fixtures.cjs &
@@ -119,4 +119,5 @@ jobs:
           curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:3101/ -o /dev/null
           node deploy/qa/metadata.mjs
           node deploy/qa/public-pages.cjs
+          node deploy/qa/contrast.cjs
           node deploy/qa/tour-journey.cjs

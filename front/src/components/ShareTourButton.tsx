@@ -11,10 +11,10 @@ function linksFor(title: string, url: string) {
   const u = encodeURIComponent(url), text = encodeURIComponent(title);
   const message = encodeURIComponent(title + "\n" + url);
   return [
-    ["WhatsApp", "https://wa.me/?text=" + message, "#128C4A", <WhatsAppIcon key="wa" className="size-5" />],
-    ["Telegram", "https://t.me/share/url?url=" + u + "&text=" + text, "#1685B5", <TelegramIcon key="tg" className="size-5" />],
-    ["Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + u, "#1877F2", "f"],
-    ["ВКонтакте", "https://vk.com/share.php?url=" + u + "&title=" + text, "#0077FF", "VK"],
+    ["WhatsApp", "https://wa.me/?text=" + message, "#08654B", <WhatsAppIcon key="wa" className="size-5" />],
+    ["Telegram", "https://t.me/share/url?url=" + u + "&text=" + text, "#005B89", <TelegramIcon key="tg" className="size-5" />],
+    ["Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + u, "#155EC4", "f"],
+    ["ВКонтакте", "https://vk.com/share.php?url=" + u + "&title=" + text, "#005ABB", "VK"],
     ["Одноклассники", "https://connect.ok.ru/offer?url=" + u, "#B95700", "OK"],
     ["Viber", "viber://forward?text=" + message, "#7360F2", "V"],
     ["X (Twitter)", "https://twitter.com/intent/tweet?url=" + u + "&text=" + text, "#171717", "𝕏"],

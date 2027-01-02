@@ -43,7 +43,7 @@ export function Footer({ settings, tours }: FooterProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#25D366]/12 text-[#128C7E] hover:bg-[#25D366] hover:text-white text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#25D366]/12 text-whatsapp hover:bg-whatsapp hover:text-white text-xs font-semibold transition-colors"
               >
                 <WhatsAppIcon className="w-3.5 h-3.5" />
                 <span>WhatsApp</span>
@@ -53,7 +53,7 @@ export function Footer({ settings, tours }: FooterProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Telegram"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0088cc]/12 text-[#0088cc] hover:bg-[#0088cc] hover:text-white text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0088cc]/12 text-telegram hover:bg-telegram hover:text-white text-xs font-semibold transition-colors"
               >
                 <TelegramIcon className="w-3.5 h-3.5" />
                 <span>Telegram</span>

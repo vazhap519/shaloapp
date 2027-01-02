@@ -140,7 +140,7 @@ export default async function ContactsPage() {
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#25D366]/12 hover:bg-[#25D366] text-[#128C7E] hover:text-white transition-all text-sm font-semibold"
+                    className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#25D366]/12 hover:bg-whatsapp text-whatsapp hover:text-white transition-all text-sm font-semibold"
                   >
                     <WhatsAppIcon className="w-5 h-5" />
                     <span>WhatsApp</span>
@@ -150,7 +150,7 @@ export default async function ContactsPage() {
                       href={telegramHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#0088cc]/12 hover:bg-[#0088cc] text-[#0088cc] hover:text-white transition-all text-sm font-semibold"
+                      className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#0088cc]/12 hover:bg-telegram text-telegram hover:text-white transition-all text-sm font-semibold"
                     >
                       <TelegramIcon className="w-5 h-5" />
                       <span>Telegram</span>
