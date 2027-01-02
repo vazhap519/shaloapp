@@ -12,6 +12,7 @@ class TelegramBotSession extends Model
     public const STEP_IDLE = 'idle';
     public const STEP_BOOKING_DATE = 'booking_date';
     public const STEP_BOOKING_GUESTS = 'booking_guests';
+    public const STEP_BOOKING_VEHICLE = 'booking_vehicle';
     public const STEP_BOOKING_NAME = 'booking_name';
     public const STEP_BOOKING_CONTACT = 'booking_contact';
     public const STEP_BOOKING_COMMENT = 'booking_comment';

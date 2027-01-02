@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 final class WebpImageConverter
 {
     /**
-     * Converts a local public-disk raster image (jpg/jpeg/png) to .webp in place,
+     * Converts a local public-disk raster image (jpg/jpeg/png) to a separate .webp file,
      * returning the new relative .webp path (or original path if already webp/unreadable).
      */
     public static function convertPublicPathToWebp(?string $relativePath, int $quality = 82): ?string
@@ -52,18 +52,27 @@ final class WebpImageConverter
         imagealphablending($image, true);
         imagesavealpha($image, true);
 
-        $webpRelativePath = preg_replace('/\.[^.]+$/', '.webp', $trimmed) ?: ($trimmed . '.webp');
-        $webpFullPath = $disk->path($webpRelativePath);
-
-        $saved = @imagewebp($image, $webpFullPath, $quality);
-        imagedestroy($image);
-
-        if ($saved && file_exists($webpFullPath)) {
-            if ($webpFullPath !== $sourceFullPath) {
-                @unlink($sourceFullPath);
-            }
-
+        $stem = preg_replace('/\\.[^.\\/]+$/', '', $trimmed);
+        $webpRelativePath = $stem.'-'.substr(hash('sha256', $quality.':'.$raw), 0, 16).'.webp';
+        $target = $disk->path($webpRelativePath);
+        if (is_file($target) && @getimagesize($target)) {
             return $webpRelativePath;
+        }
+
+        $temp = tempnam(dirname($target), '.webp-');
+        if ($temp === false) {
+            return $relativePath;
+        }
+
+        try {
+            if (@imagewebp($image, $temp, $quality) && @getimagesize($temp)
+                && chmod($temp, 0644) && rename($temp, $target)) {
+                return $webpRelativePath;
+            }
+        } finally {
+            if (is_file($temp)) {
+                unlink($temp);
+            }
         }
 
         return $relativePath;

@@ -1,27 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/plus-jakarta-sans";
 import Script from "next/script";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { StickyMessengers } from "@/components/StickyMessengers";
 import { MessengerProvider } from "@/context/MessengerContext";
-import { getSettings, getTours } from "@/lib/api";
+import { getSettings, getFooterTours } from "@/lib/api";
 import { SITE_URL } from "@/lib/env";
 import "./globals.css";
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin", "cyrillic-ext"],
-  weight: ["600", "700"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
@@ -42,6 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(SITE_URL),
+    icons: settings.favicon
+      ? { icon: settings.favicon, apple: settings.favicon }
+      : { icon: "/icon.svg" },
     title: {
       default: title,
       template: `%s | ${settings.site_name}`,
@@ -64,7 +54,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [settings, tours] = await Promise.all([getSettings(), getTours()]);
+  const [settings, tours] = await Promise.all([getSettings(), getFooterTours()]);
 
   const gaId = settings.analytics?.ga_measurement_id?.trim() ?? "";
   const hasValidGa = /^G-[A-Z0-9]+$/i.test(gaId);
@@ -76,7 +66,6 @@ export default async function RootLayout({
     <html
       lang="ru"
       data-scroll-behavior="smooth"
-      className={`${plusJakartaSans.variable} ${inter.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-surface text-on-surface antialiased">
         <MessengerProvider>

@@ -34,6 +34,8 @@ class Inquiry extends Model
     protected $fillable = [
         'name',
         'contact_info',
+        'request_key',
+        'confirmation_email',
         'tour_id',
         'message',
         'status',
@@ -42,13 +44,33 @@ class Inquiry extends Model
         'source',
         'preferred_date',
         'guests_count',
+        'vehicle_name',
+        'vehicle_capacity',
+        'price_type',
+        'unit_price',
+        'total_price',
+        'currency',
+        'day_count',
     ];
 
     protected static function booted(): void
     {
+        static::updating(function (Inquiry $inquiry): void {
+            if ($inquiry->isDirty('status')) {
+                $history = $inquiry->status_history ?? [];
+                $history[] = [
+                    'from' => $inquiry->getOriginal('status'),
+                    'to' => $inquiry->status,
+                    'at' => now()->toIso8601String(),
+                ];
+                $inquiry->status_history = $history;
+            }
+        });
+
         static::updated(function (Inquiry $inquiry): void {
             if (
-                $inquiry->wasChanged('status')
+                config('services.telegram.enabled')
+                && $inquiry->wasChanged('status')
                 && filled($inquiry->telegram_chat_id)
                 && in_array(
                     $inquiry->status,
@@ -64,7 +86,12 @@ class Inquiry extends Model
     protected function casts(): array
     {
         return [
+            'status_history' => 'array',
             'guests_count' => 'integer',
+            'vehicle_capacity' => 'integer',
+            'unit_price' => 'decimal:2',
+            'total_price' => 'decimal:2',
+            'day_count' => 'integer',
         ];
     }
 

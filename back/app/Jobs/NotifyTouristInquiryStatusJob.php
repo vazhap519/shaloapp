@@ -28,13 +28,17 @@ class NotifyTouristInquiryStatusJob implements ShouldQueue
         public readonly string $status,
     ) {}
 
-    public function handle(TelegramNotifier $telegramNotifier): void
+    public function handle(): void
     {
+        if (! config('services.telegram.enabled')) {
+            return;
+        }
+
         $inquiry = Inquiry::query()->with('tour')->find($this->inquiryId);
         if ($inquiry === null || blank($inquiry->telegram_chat_id)) {
             return;
         }
 
-        $telegramNotifier->notifyTouristStatusChanged($inquiry, $this->status);
+        app(TelegramNotifier::class)->notifyTouristStatusChanged($inquiry, $this->status);
     }
 }

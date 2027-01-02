@@ -29,15 +29,20 @@ class SendInquiryNotificationsJob implements ShouldQueue
     ) {}
 
     public function handle(
-        TelegramNotifier $telegramNotifier,
         InquiryEmailNotifier $emailNotifier,
     ): void {
-        $inquiry = Inquiry::query()->with('tour')->find($this->inquiryId);
+        $inquiry = Inquiry::query()->find($this->inquiryId);
         if ($inquiry === null) {
             return;
         }
 
-        $telegramNotifier->notifyNewInquiry($inquiry);
-        $emailNotifier->notifyNewInquiry($inquiry);
+        // Telegram retries must not repeat a delivered email.
+        if ($this->attempts() <= 1) {
+            $emailNotifier->notifyNewInquiry($inquiry);
+        }
+
+        if (config('services.telegram.enabled')) {
+            app(TelegramNotifier::class)->notifyNewInquiry($inquiry);
+        }
     }
 }

@@ -1,0 +1,134 @@
+name: Database and Edge Hardening
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - improvement/full-audit
+    paths:
+      - .github/workflows/infrastructure-hardening-db-edge.yml
+permissions:
+  contents: read
+  packages: write
+jobs:
+  harden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: postgres
+            base: postgres:16-alpine
+          - component: caddy
+            base: caddy:2-alpine
+    name: Harden ${{ matrix.component }}
+    steps:
+      - name: Build patched image
+        run: |
+          if [ "${{ matrix.component }}" = postgres ]; then
+            printf "FROM %s\nRUN apk upgrade --no-cache && apk add --no-cache su-exec && rm /usr/local/bin/gosu /usr/local/bin/su-exec && ln -s /sbin/su-exec /usr/local/bin/gosu && ln -s /sbin/su-exec /usr/local/bin/su-exec\n" "${{ matrix.base }}" | docker build --pull --no-cache -t shalo-postgres:qa -
+          else
+            printf "FROM %s\nRUN apk upgrade --no-cache\n" "${{ matrix.base }}" | docker build --pull --no-cache -t shalo-${{ matrix.component }}:qa -
+          fi
+      - name: Rebuild PostgreSQL without historical layers
+        if: matrix.component == 'postgres'
+        run: |
+          docker tag shalo-postgres:qa shalo-postgres:patched
+          docker image inspect shalo-postgres:patched > /tmp/postgres-image.json
+          python3 -c "import json; c=json.load(open('/tmp/postgres-image.json'))[0]['Config']; q=json.dumps; lines=['FROM scratch','COPY --from=shalo-postgres:patched / /']; lines += ['ENV '+k+'='+q(v) for k,v in (e.split('=',1) for e in c['Env']) if k != 'GOSU_VERSION']; lines += ['WORKDIR '+c['WorkingDir'],'EXPOSE '+' '.join(c['ExposedPorts']),'VOLUME '+q(list(c['Volumes'])),'STOPSIGNAL '+c['StopSignal'],'ENTRYPOINT '+q(c['Entrypoint']),'CMD '+q(c['Cmd'])]; print(chr(10).join(lines))" > /tmp/postgres.Dockerfile
+          docker build --no-cache -t shalo-postgres:flatten-test -f /tmp/postgres.Dockerfile /tmp
+          docker image inspect shalo-postgres:flatten-test --format "{{json .Config}}"
+      - name: Verify PostgreSQL helper
+        if: matrix.component == 'postgres'
+        run: |
+          docker run --rm --network none --entrypoint sh shalo-postgres:qa -ec "ls -l /usr/local/bin/gosu /usr/local/bin/su-exec; test -L /usr/local/bin/gosu; test -x /sbin/su-exec; /usr/local/bin/gosu postgres id"
+      - name: Security scan
+        continue-on-error: ${{ matrix.component == 'postgres' }}
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: shalo-${{ matrix.component }}:qa
+          format: table
+          scanners: vuln
+          cache: false
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: 1
+        env:
+          TRIVY_IMAGE_SRC: docker
+          TRIVY_CACHE_BACKEND: memory
+      - name: Export PostgreSQL filesystem
+        if: always() && matrix.component == 'postgres'
+        run: |
+          mkdir -p /tmp/postgres-rootfs
+          CID=$(docker create shalo-postgres:qa)
+          trap "docker rm -v $CID" EXIT
+          docker export "$CID" | tar -xf - -C /tmp/postgres-rootfs
+          ls -l /tmp/postgres-rootfs/usr/local/bin/gosu
+      - name: Scan PostgreSQL filesystem
+        id: rootfs_scan
+        if: always() && matrix.component == 'postgres'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: rootfs
+          scan-ref: /tmp/postgres-rootfs
+          format: table
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: 1
+      - name: Scan flattened PostgreSQL image
+        id: final_scan
+        if: always() && matrix.component == 'postgres'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: shalo-postgres:flatten-test
+          format: table
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: 1
+          cache: false
+        env:
+          TRIVY_IMAGE_SRC: docker
+          TRIVY_CACHE_BACKEND: memory
+      - name: PostgreSQL runtime test
+        id: runtime_test
+        if: always() && matrix.component == 'postgres'
+        run: |
+          docker run -d --name postgres-qa --network none -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=qa shalo-postgres:flatten-test
+          trap "docker rm -fv postgres-qa >/dev/null 2>&1 || true" EXIT
+          for i in $(seq 1 60); do
+            if docker exec postgres-qa pg_isready -h 127.0.0.1 -U postgres -d qa; then break; fi
+            sleep 2
+          done
+          docker exec postgres-qa psql -h 127.0.0.1 -U postgres -d qa -v ON_ERROR_STOP=1 -c "CREATE TABLE qa_test(id integer); INSERT INTO qa_test VALUES (123);"
+          docker exec postgres-qa pg_dump -U postgres -d qa -Fc > /tmp/qa.dump
+          docker exec postgres-qa createdb -U postgres qa_restore
+          docker exec -i postgres-qa pg_restore -U postgres -d qa_restore --exit-on-error < /tmp/qa.dump
+          test "$(docker exec postgres-qa psql -U postgres -d qa_restore -Atc "SELECT id FROM qa_test")" = 123
+          echo POSTGRES_RUNTIME_RESTORE_PASS
+      - name: PostgreSQL volume compatibility test
+        id: volume_test
+        if: always() && matrix.component == 'postgres'
+        run: |
+          docker volume create pg-compat-qa
+          trap "docker rm -f pg-compat >/dev/null 2>&1 || true; docker volume rm pg-compat-qa >/dev/null 2>&1 || true" EXIT
+          docker run -d --name pg-compat --network none -v pg-compat-qa:/var/lib/postgresql/data -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16-alpine
+          for i in $(seq 1 60); do docker exec pg-compat pg_isready -h 127.0.0.1 -U postgres && break; sleep 2; done
+          docker exec pg-compat psql -U postgres -v ON_ERROR_STOP=1 -c "CREATE TABLE compatibility_test(id integer); INSERT INTO compatibility_test VALUES (123);"
+          docker stop pg-compat
+          docker rm pg-compat
+          docker run -d --name pg-compat --network none -v pg-compat-qa:/var/lib/postgresql/data shalo-postgres:flatten-test
+          for i in $(seq 1 60); do docker exec pg-compat pg_isready -h 127.0.0.1 -U postgres && break; sleep 2; done
+          test "$(docker exec pg-compat psql -U postgres -Atc "SELECT id FROM compatibility_test")" = 123
+          echo POSTGRES_VOLUME_COMPATIBILITY_PASS
+      - name: Publish hardened PostgreSQL
+        if: ${{ success() && matrix.component == 'postgres' && steps.final_scan.outcome == 'success' && steps.rootfs_scan.outcome == 'success' && steps.runtime_test.outcome == 'success' && steps.volume_test.outcome == 'success' }}
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          trap "docker logout ghcr.io" EXIT
+          IMAGE=ghcr.io/vazhap519/shalo-postgres:${{ github.sha }}
+          docker tag shalo-postgres:flatten-test "$IMAGE"
+          docker push "$IMAGE"

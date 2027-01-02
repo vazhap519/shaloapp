@@ -9,6 +9,7 @@ use App\Services\ApiCache;
 use App\Services\PostService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class PostController extends Controller
 {
@@ -16,13 +17,13 @@ class PostController extends Controller
         private readonly PostService $postService,
     ) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): JsonResponse|Response
     {
         $category = $request->query('category');
         $normalizedCategory = is_string($category) && $category !== '' && $category !== 'all' ? $category : 'all';
         $hostKey = md5($request->getSchemeAndHttpHost());
 
-        $payload = ApiCache::remember(
+        return ApiCache::listResponse(
             "posts:list:{$normalizedCategory}:{$hostKey}",
             fn (): array => [
                 'data' => PostListResource::collection(
@@ -30,8 +31,6 @@ class PostController extends Controller
                 )->resolve($request),
             ]
         );
-
-        return response()->json($payload);
     }
 
     public function show(Request $request, string $slug): JsonResponse

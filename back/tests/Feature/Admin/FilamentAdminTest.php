@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Filament\Forms\VideoUpload;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -10,6 +11,16 @@ use Tests\TestCase;
 class FilamentAdminTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_video_limit_matches_media_storage_and_php_upload_configuration(): void
+    {
+        $field = VideoUpload::make('Видео');
+        $ini = parse_ini_file(base_path('uploads.ini'));
+
+        $this->assertSame(config('media-library.max_file_size'), $field->getMaxSize() * 1024);
+        $this->assertLessThanOrEqual(ini_parse_quantity($ini['upload_max_filesize']), $field->getMaxSize() * 1024);
+        $this->assertStringContainsString('до 10 МБ', $field->getLabel());
+    }
 
     public function test_admin_login_page_is_accessible(): void
     {
@@ -50,12 +61,12 @@ class FilamentAdminTest extends TestCase
             '/admin/reviews',
             '/admin/faqs',
             '/admin/inquiries',
-            '/admin/settings/' . $setting->id . '/edit',
+            '/admin/settings/'.$setting->id.'/edit',
         ] as $url) {
             $this->get($url)->assertStatus(200);
         }
 
         $this->get('/admin/settings')
-            ->assertRedirect('/admin/settings/' . $setting->id . '/edit');
+            ->assertRedirect('/admin/settings/'.$setting->id.'/edit');
     }
 }

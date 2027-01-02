@@ -7,7 +7,7 @@ export function buildTravelAgencySchema(
   const { contacts, messengers, hero } = settings;
 
   const sameAs = [messengers.whatsapp_url, messengers.telegram_url].filter(
-    (url): url is string => Boolean(url && url.trim() !== "")
+    (url): url is string => Boolean(url && url.trim() !== "" && url !== "https://t.me/geotours_ge")
   );
 
   const schema: Record<string, unknown> = {

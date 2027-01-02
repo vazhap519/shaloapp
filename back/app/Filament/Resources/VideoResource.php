@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\VideoUpload;
+use App\Filament\Forms\WebpUpload;
 use App\Filament\Resources\VideoResource\Pages;
 use App\Models\Video;
 use BackedEnum;
@@ -10,7 +12,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -29,9 +30,9 @@ class VideoResource extends Resource
 {
     protected static ?string $model = Video::class;
 
-    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-video-camera';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-video-camera';
 
-    protected static string | UnitEnum | null $navigationGroup = 'Контент';
+    protected static string|UnitEnum|null $navigationGroup = 'Контент';
 
     protected static ?string $navigationLabel = 'Видео';
 
@@ -46,6 +47,7 @@ class VideoResource extends Resource
         return $schema
             ->components([
                 Section::make('Видео из путешествий')
+                    ->description('Включите «Отображать на сайте». Видео появится на главной странице и в меню «Видео». Если выбрать тур, ролик появится и на странице этого тура.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('title')
@@ -71,16 +73,12 @@ class VideoResource extends Resource
                             ->url()
                             ->maxLength(255)
                             ->placeholder('https://www.youtube.com/watch?v=...')
-                            ->helperText('Укажите ссылку на YouTube/Vimeo ИЛИ загрузите MP4/WebM файл ниже.')
+                            ->helperText('Вставьте ссылку YouTube, Shorts или Vimeo. Для YouTube обложка подставится автоматически. Если загружен файл, он имеет приоритет.')
                             ->columnSpanFull(),
 
-                        SpatieMediaLibraryFileUpload::make('video_file')
-                            ->label('Загрузка видеофайла (MP4 / WebM / MOV, до 100 МБ)')
-                            ->collection('video_file')
-                            ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/quicktime'])
-                            ->maxSize(102400),
+                        VideoUpload::make('Загрузка видеофайла'),
 
-                        SpatieMediaLibraryFileUpload::make('thumbnail')
+                        WebpUpload::make('thumbnail')
                             ->label('Обложка видео / Постер (авто WebP)')
                             ->collection('thumbnail')
                             ->conversion('webp')

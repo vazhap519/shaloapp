@@ -1,0 +1,61 @@
+name: Infrastructure Hardening
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - improvement/full-audit
+    paths:
+      - .github/workflows/infrastructure-hardening.yml
+permissions:
+  contents: read
+  packages: write
+jobs:
+  harden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: nginx
+            base: nginx:stable-alpine
+          - component: redis
+            base: redis:7-alpine
+    name: Harden ${{ matrix.component }}
+    steps:
+      - name: Build patched image
+        run: |
+          printf "FROM %s\nRUN apk upgrade --no-cache\n" "${{ matrix.base }}" | docker build --pull --no-cache -t shalo-${{ matrix.component }}:qa -
+      - name: Security scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: shalo-${{ matrix.component }}:qa
+          format: table
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: 1
+      - name: Runtime smoke test
+        run: |
+          if [ "${{ matrix.component }}" = nginx ]; then
+            docker run --rm shalo-nginx:qa nginx -t
+          else
+            docker run --rm -d --name redis-qa --network none shalo-redis:qa
+            trap "docker rm -f redis-qa >/dev/null 2>&1 || true" EXIT
+            sleep 3
+            test "$(docker exec redis-qa redis-cli ping)" = PONG
+            test "$(docker exec redis-qa redis-cli set qa ok)" = OK
+            test "$(docker exec redis-qa redis-cli get qa)" = ok
+          fi
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish scanned image
+        run: |
+          IMAGE=ghcr.io/vazhap519/shalo-${{ matrix.component }}:${{ github.sha }}
+          docker tag shalo-${{ matrix.component }}:qa "$IMAGE"
+          docker push "$IMAGE"
+          docker image inspect "$IMAGE" --format "{{json .RepoDigests}}"

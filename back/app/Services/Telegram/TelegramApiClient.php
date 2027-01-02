@@ -9,6 +9,10 @@ final class TelegramApiClient
 {
     public function getToken(): string
     {
+        if (! config('services.telegram.enabled')) {
+            return '';
+        }
+
         $setting = $this->readSettings();
         $token = trim((string) ($setting?->telegram_bot_token ?? ''));
 

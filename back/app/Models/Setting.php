@@ -70,6 +70,14 @@ class Setting extends Model implements HasMedia
         'telegram_webhook_secret',
     ];
 
+    protected function aboutStory(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::make(
+            get: static fn ($value) => $value === null ? null : \Illuminate\Support\Str::sanitizeHtml((string) $value),
+            set: static fn ($value) => $value === null ? null : \Illuminate\Support\Str::sanitizeHtml((string) $value),
+        );
+    }
+
     protected function casts(): array
     {
         return [
@@ -87,6 +95,7 @@ class Setting extends Model implements HasMedia
 
     public function registerMediaCollections(): void
     {
+        $this->addMediaCollection('favicon')->acceptsMimeTypes(['image/png', 'image/webp'])->singleFile();
         $this->addMediaCollection('site_logo')->singleFile();
         $this->addMediaCollection('hero_image')->singleFile();
         $this->addMediaCollection('about_images');

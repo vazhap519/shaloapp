@@ -6,10 +6,13 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
+  const title = "Политика конфиденциальности";
+  const description = `Политика обработки персональных данных сервиса ${settings.site_name}. Защита контактов туристов при бронировании туров по Грузии.`;
   return {
-    title: "Политика конфиденциальности",
-    description: `Политика обработки персональных данных сервиса ${settings.site_name}. Защита контактов туристов при бронировании туров по Грузии.`,
+    title,
+    description,
     alternates: { canonical: "/privacy" },
+    openGraph: { title, description, url: "/privacy", type: "website", locale: "ru_RU" },
   };
 }
 
@@ -17,7 +20,7 @@ export default async function PrivacyPolicyPage() {
   const settings = await getSettings();
 
   return (
-    <div className="w-full max-w-[920px] mx-auto px-5 sm:px-6 lg:px-8 py-12">
+    <div className="w-full [overflow-wrap:anywhere] max-w-[920px] mx-auto px-5 sm:px-6 lg:px-8 py-12">
       <nav
         aria-label="Хлебные крошки"
         className="flex items-center gap-2 text-xs font-semibold text-on-surface-variant mb-6"
@@ -29,7 +32,7 @@ export default async function PrivacyPolicyPage() {
         <span className="text-primary">Политика конфиденциальности</span>
       </nav>
 
-      <h1 className="font-display text-3xl sm:text-4xl font-bold text-on-surface tracking-tight mb-8">
+      <h1 className="font-display text-[clamp(1.55rem,7.5vw,1.875rem)] sm:text-4xl font-bold text-on-surface tracking-tight mb-8">
         Политика конфиденциальности
       </h1>
 

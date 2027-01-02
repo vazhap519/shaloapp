@@ -1,0 +1,8 @@
+https://qa.invalid {
+    tls internal
+    reverse_proxy nginx:80
+}
+
+:80 {
+    reverse_proxy nginx:80
+}

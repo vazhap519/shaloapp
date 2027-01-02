@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\WebpUpload;
 use App\Filament\Resources\SettingResource\Pages;
 use App\Models\Setting;
 use BackedEnum;
@@ -9,7 +10,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -64,11 +64,22 @@ class SettingResource extends Resource
                                 TextInput::make('site_tagline')
                                     ->label('Подзаголовок бренда')
                                     ->required(),
-                                SpatieMediaLibraryFileUpload::make('site_logo')
+                                WebpUpload::make('site_logo')
                                     ->label('Логотип сайта (авто WebP)')
                                     ->collection('site_logo')
                                     ->conversion('webp')
                                     ->image(),
+                                WebpUpload::make('favicon')
+                                    ->label('Favicon')
+                                    ->collection('favicon')
+                                    ->image()
+                                    ->acceptedFileTypes(['image/png', 'image/webp'])
+                                    ->maxSize(1024)
+                                    ->rules(['dimensions:ratio=1/1,min_width=32,max_width=1024'])
+                                    ->validationMessages([
+                                        'dimensions' => 'Выберите квадратный PNG или WebP от 32 до 1024 пикселей.',
+                                    ])
+                                    ->helperText('Иконка сайта. Квадратный PNG или WebP до 1 МБ, рекомендуем 512 × 512. Удалите, чтобы вернуть стандартную иконку.'),
                                 Textarea::make('footer_description')
                                     ->label('Описание бренда в подвале (Footer)')
                                     ->rows(3),
@@ -84,11 +95,18 @@ class SettingResource extends Resource
                                     ->rows(3)
                                     ->required()
                                     ->columnSpanFull(),
-                                SpatieMediaLibraryFileUpload::make('hero_image')
+                                WebpUpload::make('hero_image')
                                     ->label('Фоновое фото Hero (авто WebP)')
                                     ->collection('hero_image')
                                     ->conversion('webp')
                                     ->image()
+                                    ->maxSize(10240)
+                                    ->validationMessages([
+                                        'max' => 'Файл слишком большой. Выберите фото до 10 МБ.',
+                                        'uploaded' => 'Загрузка не удалась. Выберите фото до 10 МБ и повторите попытку.',
+                                        'image' => 'Выберите изображение в формате JPEG, PNG или WebP.',
+                                    ])
+                                    ->helperText('До 10 МБ. Изображение будет преобразовано в WebP.')
                                     ->columnSpanFull(),
                                 TagsInput::make('hero_trust_badges')
                                     ->label('Плашки доверия под поиском в Hero')
@@ -138,8 +156,9 @@ class SettingResource extends Resource
                                     ->rows(2),
                                 TextInput::make('about_quote_author')
                                     ->label('Автор цитаты'),
-                                SpatieMediaLibraryFileUpload::make('about_images')
-                                    ->label('Фотографии для коллажа «О нас» (авто WebP)')
+                                WebpUpload::make('about_images')
+                                    ->label('Фотографии для галереи «О нас» (авто WebP)')
+                                    ->helperText('На странице появятся все фотографии. Первая станет обложкой галереи.')
                                     ->collection('about_images')
                                     ->conversion('webp')
                                     ->image()
@@ -177,6 +196,7 @@ class SettingResource extends Resource
                                             ->image()
                                             ->disk('public')
                                             ->directory('settings/team')
+                                            ->saveUploadedFileUsing(WebpUpload::storePublic(...))
                                             ->columnSpanFull(),
                                     ])
                                     ->collapsible(),
@@ -226,13 +246,14 @@ class SettingResource extends Resource
                                     ->label('Фото-лента на странице «Контакты» (авто WebP)')
                                     ->columnSpanFull()
                                     ->schema([
-                                        TextInput::make('caption')->label('Подпись на фото')->required(),
+                                        TextInput::make('caption')->label('Подпись на фото'),
                                         FileUpload::make('image')
                                             ->label('Фотография (авто WebP при сохранении)')
                                             ->image()
                                             ->disk('public')
                                             ->directory('settings/contacts')
-                                            ->required(),
+                                            ->saveUploadedFileUsing(WebpUpload::storePublic(...))
+                                            ->helperText('Фото необязательно. Без него карточка не показывается на сайте.'),
                                     ])
                                     ->collapsible(),
                             ]),
@@ -251,13 +272,11 @@ class SettingResource extends Resource
                                     ->placeholder('https://wa.me/995555123456'),
                                 TextInput::make('telegram_username')
                                     ->label('Имя пользователя Telegram (без @)')
-                                    ->required()
-                                    ->placeholder('geotours_ge'),
+                                    ->placeholder('username'),
                                 TextInput::make('telegram_url')
                                     ->label('Ссылка Telegram')
                                     ->url()
-                                    ->required()
-                                    ->placeholder('https://t.me/geotours_ge'),
+                                    ->placeholder('https://t.me/username'),
                             ]),
 
                         Tab::make('SEO')
@@ -291,15 +310,18 @@ class SettingResource extends Resource
                                     ->label('Яндекс.Вебмастер Verification')
                                     ->maxLength(255),
                                 TextInput::make('telegram_bot_token')
+                                    ->visible(fn (): bool => (bool) config('services.telegram.enabled'))
                                     ->label('Telegram Bot Token для уведомлений')
                                     ->password()
                                     ->revealable()
                                     ->maxLength(255),
                                 TextInput::make('telegram_chat_id')
+                                    ->visible(fn (): bool => (bool) config('services.telegram.enabled'))
                                     ->label('Telegram Chat ID для заявок')
                                     ->placeholder('-1001234567890')
                                     ->maxLength(100),
                                 TextInput::make('telegram_webhook_secret')
+                                    ->visible(fn (): bool => (bool) config('services.telegram.enabled'))
                                     ->label('Секрет Telegram Webhook (опционально)')
                                     ->password()
                                     ->revealable()

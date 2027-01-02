@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\WebpUpload;
 use App\Filament\Resources\ReviewResource\Pages;
 use App\Models\Review;
 use BackedEnum;
@@ -10,7 +11,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -77,7 +77,7 @@ class ReviewResource extends Resource
                                 1 => '1 ★ — Ужасно',
                             ]),
 
-                        SpatieMediaLibraryFileUpload::make('author_avatar')
+                        WebpUpload::make('author_avatar')
                             ->label('Аватар автора (авто WebP)')
                             ->collection('author_avatar')
                             ->conversion('webp')

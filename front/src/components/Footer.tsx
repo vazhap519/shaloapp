@@ -1,3 +1,4 @@
+import { WhatsAppLink } from "@/context/MessengerContext";
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import {
@@ -12,7 +13,7 @@ import type { SiteSettings, TourListItem } from "@/types/api";
 
 interface FooterProps {
   settings: SiteSettings;
-  tours: TourListItem[];
+  tours: Pick<TourListItem, "id" | "slug" | "title">[];
 }
 
 export function Footer({ settings, tours }: FooterProps) {
@@ -37,26 +38,26 @@ export function Footer({ settings, tours }: FooterProps) {
                 "Организуем душевные групповые и индивидуальные путешествия по всей Грузии с 2018 года."}
             </p>
             <div className="flex items-center gap-2 pt-1">
-              <a
+              <WhatsAppLink
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#25D366]/12 text-[#128C7E] hover:bg-[#25D366] hover:text-white text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#25D366]/12 text-whatsapp hover:bg-whatsapp hover:text-white text-xs font-semibold transition-colors"
               >
                 <WhatsAppIcon className="w-3.5 h-3.5" />
                 <span>WhatsApp</span>
-              </a>
-              <a
+              </WhatsAppLink>
+              {telegramHref && (<a
                 href={telegramHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Telegram"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0088cc]/12 text-[#0088cc] hover:bg-[#0088cc] hover:text-white text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0088cc]/12 text-telegram hover:bg-telegram hover:text-white text-xs font-semibold transition-colors"
               >
                 <TelegramIcon className="w-3.5 h-3.5" />
                 <span>Telegram</span>
-              </a>
+              </a>)}
             </div>
           </div>
 
@@ -182,7 +183,7 @@ export function Footer({ settings, tours }: FooterProps) {
 
         <div className="mt-12 pt-8 border-t border-outline-variant/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-on-surface-variant">
           <p>
-            © {currentYear} {settings.site_name} {settings.site_tagline}. Все
+            © {currentYear} {settings.site_name}. Все
             права защищены.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-on-surface-variant/85">

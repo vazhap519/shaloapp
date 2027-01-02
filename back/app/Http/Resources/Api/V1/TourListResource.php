@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Models\Tour;
 use App\Services\MediaUrlResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Models\Tour */
+/** @mixin Tour */
 class TourListResource extends JsonResource
 {
     /**
@@ -32,6 +33,8 @@ class TourListResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'slug' => $this->slug,
+            'canonical_url' => $this->canonical_url,
+            'robots' => $this->robots ?: 'index, follow',
             'category' => $this->category,
             'region' => $this->region,
             'badge' => $this->badge,
@@ -40,11 +43,16 @@ class TourListResource extends JsonResource
             'group_size' => $this->group_size,
             'difficulty_level' => $this->difficulty_level,
             'start_location' => $this->start_location,
-            'rating' => (float) $this->rating,
+            'rating' => $this->resource->publicRating(),
             'reviews_count' => (int) $this->reviews_count,
             'short_description' => $this->short_description,
             'duration_days' => $this->duration_days,
             'price' => (float) $this->price,
+            'vehicle_options' => $this->vehicle_options ?? [],
+            'vehicle_type' => $this->vehicle_type,
+            'day_count' => $this->day_count,
+            'daily_price' => $this->daily_price === null ? null : (float) $this->daily_price,
+            'price_type' => $this->price_type ?? 'person',
             'currency' => $this->currency ?: '₾',
             'main_image' => $mainImageUrl,
             'thumb_image' => $thumbImageUrl ?? $mainImageUrl,

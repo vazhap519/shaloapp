@@ -1,4 +1,5 @@
 FROM php:8.4-fpm-alpine
+RUN apk upgrade --no-cache
 
 RUN apk add --no-cache \
     bash \
@@ -17,6 +18,7 @@ RUN apk add --no-cache \
     && docker-php-ext-install -j$(nproc) \
         pdo_pgsql \
         pgsql \
+        pcntl \
         intl \
         zip \
         gd \
@@ -27,6 +29,7 @@ RUN apk add --no-cache \
     && apk del $PHPIZE_DEPS
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY uploads.ini /usr/local/etc/php/conf.d/zz-uploads.ini
 
 WORKDIR /var/www/html
 
@@ -34,8 +37,11 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
 
 COPY . .
-RUN composer dump-autoload --optimize --no-dev \
+RUN chmod -R a+rX app bootstrap config database public resources routes \
+    && chmod a+r artisan composer.json composer.lock \
+    && composer dump-autoload --optimize --no-dev \
     && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 9000
-CMD ["php-fpm"]
+# Build caches only after the container receives its runtime environment.
+CMD ["sh", "-ec", "php artisan config:cache && php artisan route:cache && php artisan filament:cache-components && exec php-fpm"]

@@ -26,7 +26,7 @@ class InquiryResource extends Resource
 
     protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-inbox-arrow-down';
 
-    protected static string | UnitEnum | null $navigationGroup = 'Заявки';
+    protected static string | UnitEnum | null $navigationGroup = 'Бронирование';
 
     protected static ?string $navigationLabel = 'Заявки';
 
@@ -52,7 +52,21 @@ class InquiryResource extends Resource
     {
         return $schema
             ->components([
+                Section::make('Стоимость и транспорт на момент бронирования')
+                    ->columnSpanFull()
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('vehicle_name')->label('Автомобиль')->disabled()->dehydrated(false),
+                        TextInput::make('vehicle_capacity')->label('Количество мест')->disabled()->dehydrated(false),
+                        TextInput::make('price_type')->label('Тип тарифа')->disabled()->dehydrated(false),
+                        TextInput::make('unit_price')->label('Стоимость за единицу')->disabled()->dehydrated(false),
+                        TextInput::make('total_price')->label('Итоговая стоимость')->disabled()->dehydrated(false),
+                        TextInput::make('currency')->label('Валюта')->disabled()->dehydrated(false),
+                        TextInput::make('day_count')->label('Количество дней')->disabled()->dehydrated(false),
+                    ])
+                    ->visible(fn (?Inquiry $record): bool => $record !== null && $record->total_price !== null),
                 Section::make('Данные заявки')
+                    ->columnSpanFull()
                     ->columns(2)
                     ->schema([
                         TextInput::make('name')
@@ -71,6 +85,21 @@ class InquiryResource extends Resource
                             ->searchable()
                             ->preload()
                             ->nullable(),
+
+                        TextInput::make('confirmation_email')
+                            ->label('Email для подтверждения заявки')
+                            ->disabled()->dehydrated(false)
+                            ->visible(fn (?Inquiry $record): bool => filled($record?->confirmation_email)),
+
+                        \Filament\Infolists\Components\TextEntry::make('changes')
+                            ->label('История статусов')
+                            ->state(fn (?Inquiry $record): array => collect($record?->status_history ?? [])
+                                ->map(fn (array $entry): string => $entry['at'].' · '.
+                                    (Inquiry::STATUS_LABELS[$entry['from']] ?? '—').' → '.
+                                    (Inquiry::STATUS_LABELS[$entry['to']] ?? '—'))->all())
+                            ->listWithLineBreaks()
+                            ->visible(fn (?Inquiry $record): bool => filled($record?->status_history))
+                            ->columnSpanFull(),
 
                         Select::make('status')
                             ->label('Статус')
@@ -95,7 +124,7 @@ class InquiryResource extends Resource
                             ->label('Количество участников')
                             ->numeric()
                             ->minValue(1)
-                            ->maxValue(50),
+                            ->maxValue(8),
 
                         Select::make('source')
                             ->label('Источник заявки')

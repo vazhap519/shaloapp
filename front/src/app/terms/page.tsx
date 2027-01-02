@@ -6,10 +6,13 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
+  const title = "Условия бронирования и соглашение";
+  const description = `Условия бронирования авторских и групповых туров по Грузии на сайте ${settings.site_name}: оплата в лари (₾), перенос и отмена поездки.`;
   return {
-    title: "Условия бронирования и соглашение",
-    description: `Условия бронирования авторских и групповых туров по Грузии на сайте ${settings.site_name}: оплата в лари (₾), перенос и отмена поездки.`,
+    title,
+    description,
     alternates: { canonical: "/terms" },
+    openGraph: { title, description, url: "/terms", type: "website", locale: "ru_RU" },
   };
 }
 
@@ -17,7 +20,7 @@ export default async function TermsPage() {
   const settings = await getSettings();
 
   return (
-    <div className="w-full max-w-[920px] mx-auto px-5 sm:px-6 lg:px-8 py-12">
+    <div className="w-full [overflow-wrap:anywhere] max-w-[920px] mx-auto px-5 sm:px-6 lg:px-8 py-12">
       <nav
         aria-label="Хлебные крошки"
         className="flex items-center gap-2 text-xs font-semibold text-on-surface-variant mb-6"
@@ -29,7 +32,7 @@ export default async function TermsPage() {
         <span className="text-primary">Условия бронирования</span>
       </nav>
 
-      <h1 className="font-display text-3xl sm:text-4xl font-bold text-on-surface tracking-tight mb-8">
+      <h1 className="font-display text-[clamp(1.55rem,7.5vw,1.875rem)] sm:text-4xl font-bold text-on-surface tracking-tight mb-8">
         Пользовательское соглашение и условия бронирования
       </h1>
 

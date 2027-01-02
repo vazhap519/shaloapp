@@ -1,5 +1,14 @@
+import { formatPrice, priceUnit } from "@/lib/price";
+import { Favorite } from "./TourLibrary";
 import Link from "next/link";
-import { ArrowRightIcon, ClockIcon, StarIcon } from "@/components/Icons";
+import {
+  ArrowRightIcon,
+  UsersIcon,
+  MapPinIcon,
+  MountainIcon,
+  ClockIcon,
+  StarIcon,
+} from "@/components/Icons";
 import type { TourListItem } from "@/types/api";
 
 interface TourCardProps {
@@ -7,15 +16,14 @@ interface TourCardProps {
 }
 
 export function TourCard({ tour }: TourCardProps) {
-  const formattedPrice = Number.isInteger(tour.price)
-    ? tour.price.toString()
-    : tour.price.toFixed(0);
+  const formattedPrice = formatPrice(tour.price);
 
   return (
-    <article className="group flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1">
+    <article className="group min-w-0 break-words flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 transform hover:-translate-y-1">
+      <div className="relative">
       <Link
         href={`/tours/${tour.slug}`}
-        className="relative h-64 overflow-hidden block bg-surface-container"
+        className="relative aspect-[16/9] overflow-hidden block bg-surface-container"
       >
         {tour.thumb_image || tour.main_image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -27,12 +35,12 @@ export function TourCard({ tour }: TourCardProps) {
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-primary/20 via-secondary/20 to-tertiary/20 flex items-center justify-center text-on-surface-variant text-sm font-medium">
-            GeoTours Georgia
+            <MountainIcon className="w-16 h-16 text-secondary" />
           </div>
         )}
 
         {(tour.badge || tour.secondary_badge) && (
-          <div className="absolute top-4 left-4 right-4 flex flex-wrap gap-2">
+          <div className="absolute top-4 left-4 right-16 flex flex-wrap gap-2">
             {tour.badge && (
               <span className="px-3 py-1 rounded-full bg-primary text-on-primary text-[11px] font-bold uppercase tracking-[0.06em] shadow-sm">
                 {tour.badge}
@@ -51,20 +59,37 @@ export function TourCard({ tour }: TourCardProps) {
           <span>{tour.duration_days}</span>
         </div>
       </Link>
+      <Favorite compact id={tour.id} title={tour.title} />
+      </div>
 
       <div className="p-6 flex flex-col flex-1 justify-between gap-5">
         <div className="flex flex-col gap-2.5">
-          <div className="flex items-center gap-1.5 text-xs">
-            <StarIcon className="w-4 h-4 text-amber-500" />
-            <span className="font-bold text-on-surface">
-              {tour.rating.toFixed(2)}
-            </span>
-            {tour.reviews_count > 0 && (
-              <span className="text-on-surface-variant">
-                ({tour.reviews_count} отзывов)
+          <div className="flex flex-wrap gap-2 text-xs font-semibold text-secondary">
+            {tour.region && (
+              <span className="inline-flex items-center gap-1">
+                <MapPinIcon className="w-4 h-4 shrink-0" />
+                {tour.region}
+              </span>
+            )}
+            {tour.group_size && (
+              <span className="inline-flex items-center gap-1">
+                <UsersIcon className="w-4 h-4 shrink-0" />
+                {tour.group_size}
               </span>
             )}
           </div>
+          {tour.reviews_count > 0 && (
+            <div className="flex items-center gap-1.5 text-xs">
+              <StarIcon className="w-4 h-4 text-amber-500" />
+              <span className="font-bold text-on-surface">
+                {tour.rating.toFixed(2)}
+              </span>
+
+              <span className="text-on-surface-variant">
+                ({tour.reviews_count} отзывов)
+              </span>
+            </div>
+          )}
 
           <Link href={`/tours/${tour.slug}`}>
             <h3 className="font-display text-[21px] font-semibold leading-snug text-on-surface group-hover:text-primary transition-colors">
@@ -72,28 +97,39 @@ export function TourCard({ tour }: TourCardProps) {
             </h3>
           </Link>
 
+          {tour.route_summary && tour.route_summary !== tour.title && (
+            <p className="text-sm font-medium line-clamp-2">
+              {tour.route_summary}
+            </p>
+          )}
           <p className="text-sm text-on-surface-variant leading-relaxed line-clamp-3">
             {tour.short_description}
           </p>
         </div>
 
-        <div className="pt-4 bg-surface-container-low -mx-6 -mb-6 px-6 py-4 rounded-b-2xl flex items-center justify-between gap-4">
-          <div className="flex flex-col">
+        <div className="bg-surface-container-low -mx-6 -mb-6 px-4 py-3 rounded-b-2xl grid grid-cols-2 items-center gap-2">
+          <div className="col-span-2 flex flex-wrap items-center justify-between gap-1">
             <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-on-surface-variant">
               Стоимость
             </span>
-            <div className="flex items-baseline gap-1">
+            <div className="flex flex-wrap items-baseline gap-1">
               <span className="font-display text-[22px] font-bold text-primary">
                 от {tour.currency}
                 {formattedPrice}
               </span>
-              <span className="text-xs text-on-surface-variant">/ чел</span>
+              <span className="text-xs text-on-surface-variant">{priceUnit(tour.price_type)}</span>
             </div>
           </div>
 
           <Link
+            className="text-primary text-center font-semibold text-xs sm:text-sm py-3 hover:underline"
+            href={`/tours/${tour.slug}#booking-card`}
+          >
+            Забронировать
+          </Link>
+          <Link
             href={`/tours/${tour.slug}`}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors shadow-sm shrink-0"
+            className="inline-flex items-center justify-center gap-1 px-1 py-3 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors shadow-sm shrink-0"
           >
             <span>Подробнее</span>
             <ArrowRightIcon className="w-4 h-4" />

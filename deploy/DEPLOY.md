@@ -80,9 +80,13 @@ chmod +x /var/www/shaloapp/deploy/scripts/backup-postgres.sh
 - **Google Analytics 4 ID** (`G-XXXXXXXXXX`)
 - **Яндекс.Метрика ID** (`12345678`)
 - **Google Search Console** და **Яндекс.Вебмастер** ვერიფიკაციის კოდები (შემდეგ დაამატეთ `https://yourdomain.com/sitemap.xml`)
-- **Telegram Bot Token** + **Telegram Chat ID** + **Webhook Secret** (სურვილისამებრ) — ყოველი ახალი განაცხადი მომენტალურად მოვა ტელეგრამში სტატუსის შეცვლის ღილაკებით, ხოლო ტურისტებს შეეძლებათ ტურების დათვალიერება და დაჯავშნა პირდაპირ ბოტიდან.
 
-### 6.1 Telegram ბოტის ჩართვა (ლოკალურად და პროდაქშენზე)
+### 6.1 Telegram ბოტი (არჩევითი)
+
+Laravel და Next.js ბოტის გარეშეც მუშაობს. ნაგულისხმევია `TELEGRAM_BOT_ENABLED=false`. ამ რეჟიმში webhook, Artisan-ის ბოტის ბრძანებები და ბოტის შეტყობინებები გათიშულია. ელფოსტას კვლავ სჭირდება რიგის დამმუშავებელი. ჩვეულებრივი საკონტაქტო ბმულები დამოუკიდებელია.
+
+ბოტის ჩასართავად back/.env-ში მიუთითეთ `TELEGRAM_BOT_ENABLED=true`, განაახლეთ კონფიგურაციისა და მარშრუტების ქეში, გადატვირთეთ worker და შეავსეთ ბოტის პარამეტრები. აირჩიეთ მხოლოდ ერთი რეჟიმი. გამორთვამდე გააჩერეთ ცალკე გაშვებული polling პროცესი და საჭიროებისას მოხსენით ადრე რეგისტრირებული გარე webhook.
+
 - **ლოკალურად (Long Polling)**:
   ```bash
   cd back
@@ -98,7 +102,7 @@ chmod +x /var/www/shaloapp/deploy/scripts/backup-postgres.sh
 რადგან განაცხადების შეტყობინებები (`SendInquiryNotificationsJob`, `NotifyTouristInquiryStatusJob`) მუშაობს Laravel Queue-ზე (`tries = 3`), პროდაქშენში გაუშვით მუდმივი ვორკერი `systemd` ან `supervisor`-ით:
 ```bash
 cd /var/www/shaloapp/back
-php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+php artisan queue:work --sleep=1 --tries=3 --max-time=3600
 ```
 
 ---

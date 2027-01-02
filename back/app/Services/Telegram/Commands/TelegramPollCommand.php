@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Services\Telegram\Commands;
 
 use App\Services\Telegram\TelegramApiClient;
 use App\Services\Telegram\TelegramBotService;

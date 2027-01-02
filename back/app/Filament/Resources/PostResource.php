@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\WebpUpload;
 use App\Filament\Resources\PostResource\Pages;
 use App\Models\Post;
 use BackedEnum;
@@ -12,7 +13,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -80,7 +80,7 @@ class PostResource extends Resource
                         TextInput::make('author_name')
                             ->label('Автор (гид / редакция)')
                             ->maxLength(120)
-                            ->default('Редакция GeoTours'),
+                            ->default('Редакция ShaloTours'),
 
                         TextInput::make('reading_time_minutes')
                             ->label('Время чтения (мин)')
@@ -96,7 +96,7 @@ class PostResource extends Resource
                             ->maxLength(500)
                             ->columnSpanFull(),
 
-                        SpatieMediaLibraryFileUpload::make('cover_image')
+                        WebpUpload::make('cover_image')
                             ->label('Обложка статьи (авто WebP)')
                             ->collection('cover_image')
                             ->conversion('webp')
